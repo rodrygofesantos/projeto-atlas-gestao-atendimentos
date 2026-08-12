@@ -1,0 +1,20 @@
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Banco de dados
+data/*.db
+data/*.sqlite3
+
+# Variáveis de ambiente
+.env
+
+# Editor / SO
+.vscode/
+.DS_Store
