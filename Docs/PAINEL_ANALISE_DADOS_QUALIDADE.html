@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Projeto Atlas — Análise de Dados de Qualidade</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --text: #1b1f24; --muted: #5b6470;
+    --border: #dde1e6; --accent: #6a3fa0; --accent-soft: #efe7f7;
+    --good: #2e7d5b; --bad: #a3323d; --warn: #b5651d; --chip-bg: #eef1f5;
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171c; --panel: #1c2027; --text: #e7e9ec; --muted: #9aa3af;
+    --border: #2c313a; --accent: #b28fe0; --accent-soft: #241d33;
+    --good: #6fcf9e; --bad: #e5828c; --warn: #e3a75e; --chip-bg: #262b33;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171c; --panel: #1c2027; --text: #e7e9ec; --muted: #9aa3af;
+      --border: #2c313a; --accent: #b28fe0; --accent-soft: #241d33;
+      --good: #6fcf9e; --bad: #e5828c; --warn: #e3a75e; --chip-bg: #262b33;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+  header.top {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 28px; margin-bottom: 20px;
+  }
+  header.top h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header.top p.subtitle { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.85rem; color: var(--muted); }
+  .meta-row strong { color: var(--text); }
+  section { margin-bottom: 26px; }
+  h2 { font-size: 1.1rem; margin: 0 0 6px; }
+  h2 .num { color: var(--accent); }
+  p.hint { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .card .num { font-size: 1.7rem; font-weight: 700; color: var(--accent); }
+  .card .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  .bar-track { background: var(--chip-bg); border-radius: 6px; height: 14px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); }
+  .bar-fill.good { background: var(--good); }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-cell { display: flex; align-items: center; gap: 8px; }
+  .bar-cell .bar-track { width: 120px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--chip-bg); font-size: 0.75rem; font-weight: 600; }
+  .chip.Crítico { color: var(--bad); } .chip.Alto { color: var(--warn); }
+  .chip.Médio { color: #8a7c1f; } .chip.Baixo { color: var(--good); }
+  .finding { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; font-size: 0.9rem; }
+  footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 36px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Projeto Atlas — Análise de Dados de Qualidade</h1>
+    <p class="subtitle">Cruzamento entre o planejamento de testes (Docs/PAINEL_ANALISE_TESTES.html) e a execução real (Docs/PAINEL_COBERTURA_TESTES.html). Documento completo em Docs/ANALISE_DADOS_QUALIDADE.md.</p>
+    <div class="meta-row" id="meta-row"></div>
+  </header>
+
+  <section>
+    <h2>Indicadores-chave desta análise</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Achado 1 — Risco x tipo de teste</h2>
+    <p class="hint">% de casos "voltados a defeito" (Negativo, Limite ou Transição) por nível de risco.</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Risco</th><th class="num">Total</th><th class="num">Voltados a defeito</th><th>%</th><th>Distribuição</th></tr></thead>
+        <tbody id="risk-tbody"></tbody>
+      </table>
+    </div>
+    <div class="finding" id="risk-finding" style="margin-top:14px"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Achado 2 — Casos planejados x testes automatizados</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Área funcional</th><th class="num">Planejado</th><th class="num">Automatizado</th><th class="num">Diferença</th></tr></thead>
+        <tbody id="area-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <h2>Achado 3a — Requisitos com 1 único caso</h2>
+      <p class="hint">Pontos frágeis de rastreabilidade.</p>
+      <table><tbody id="req-low-tbody"></tbody></table>
+    </div>
+    <div class="panel">
+      <h2>Achado 3b — Requisitos com mais casos</h2>
+      <table><tbody id="req-high-tbody"></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Achado 4 — Cobertura real por arquivo</h2>
+    <table id="files-table"><tbody id="files-tbody"></tbody></table>
+  </section>
+
+  <section class="panel">
+    <h2>Achado 5 — Técnicas de teste utilizadas</h2>
+    <table><tbody id="tech-tbody"></tbody></table>
+  </section>
+
+  <footer>Análise derivada de Docs/PAINEL_ANALISE_TESTES.html e Docs/PAINEL_COBERTURA_TESTES.html · Projeto Atlas</footer>
+</div>
+
+<script>
+  const DATA = {"meta": {"branch": "main", "commit": "4bca3c9", "date": "2026-08-13"}, "summary": {"total_cases": 86, "total_tests_real": 87, "coverage_pct": 98.5, "automation_ratio": 101.2, "total_reqs": 41, "single_coverage_reqs": 8, "top_technique": "Análise de valor-limite", "top_technique_count": 30}, "risk_analysis": [{"risk": "Crítico", "total": 18, "defect_oriented": 18, "defect_oriented_pct": 100.0, "breakdown": {"Limite": 8, "Negativo": 6, "Transição": 4}}, {"risk": "Alto", "total": 14, "defect_oriented": 5, "defect_oriented_pct": 35.7, "breakdown": {"Positivo": 7, "Fluxo alternativo": 2, "Negativo": 3, "Limite": 2}}, {"risk": "Médio", "total": 39, "defect_oriented": 24, "defect_oriented_pct": 61.5, "breakdown": {"Positivo": 13, "Limite": 19, "Negativo": 5, "Contrato": 2}}, {"risk": "Baixo", "total": 15, "defect_oriented": 9, "defect_oriented_pct": 60.0, "breakdown": {"Positivo": 6, "Negativo": 8, "Limite": 1}}], "area_analysis": [{"func": "Disponibilidade", "planned": 1, "automated": 1, "delta": 0}, {"func": "Criação", "planned": 29, "automated": 29, "delta": 0}, {"func": "Prioridade", "planned": 8, "automated": 8, "delta": 0}, {"func": "Duplicidade", "planned": 8, "automated": 8, "delta": 0}, {"func": "Consulta", "planned": 3, "automated": 3, "delta": 0}, {"func": "Listagem e filtros", "planned": 12, "automated": 13, "delta": 1}, {"func": "Atualização de status", "planned": 11, "automated": 11, "delta": 0}, {"func": "Cancelamento", "planned": 5, "automated": 5, "delta": 0}, {"func": "Histórico", "planned": 4, "automated": 4, "delta": 0}, {"func": "Persistência", "planned": 3, "automated": 3, "delta": 0}, {"func": "Contrato e tratamento de erros", "planned": 2, "automated": 2, "delta": 0}], "req_low": [{"id": "RF001", "label": "Verificar disponibilidade da API", "count": 1}, {"id": "API006", "label": "Health check retorna HTTP 200", "count": 1}, {"id": "API001", "label": "Criação bem-sucedida retorna HTTP 201", "count": 1}, {"id": "VAL001", "label": "Campos obrigatórios omitidos são rejeitados pelo Pydantic", "count": 1}, {"id": "RN003", "label": "Nome do serviço deve ser normalizado (trim)", "count": 1}, {"id": "RN016", "label": "Comparação de duplicidade ignora caixa/espaços do serviço", "count": 1}, {"id": "RN020", "label": "Não é permitida transição para o mesmo status atual", "count": 1}, {"id": "RN023", "label": "Histórico é retornado em ordem cronológica", "count": 1}], "req_high": [{"id": "RF002", "label": "Criar solicitação de atendimento", "count": 46}, {"id": "RF006", "label": "Alterar status da solicitação", "count": 18}, {"id": "API003", "label": "Violação de regra de negócio retorna HTTP 422", "count": 17}, {"id": "RN010", "label": "Prioridade é calculada automaticamente", "count": 10}, {"id": "RN022", "label": "Toda criação/transição válida gera histórico", "count": 9}], "files_coverage": [{"path": "app/__init__.py", "statements": 0, "missing": 0, "covered": 0, "percent": 100.0, "missing_lines_list": []}, {"path": "app/database.py", "statements": 17, "missing": 4, "covered": 13, "percent": 76.5, "missing_lines_list": [31, 32, 33, 35]}, {"path": "app/enums.py", "statements": 11, "missing": 0, "covered": 11, "percent": 100.0, "missing_lines_list": []}, {"path": "app/exceptions.py", "statements": 13, "missing": 0, "covered": 13, "percent": 100.0, "missing_lines_list": []}, {"path": "app/main.py", "statements": 7, "missing": 0, "covered": 7, "percent": 100.0, "missing_lines_list": []}, {"path": "app/models.py", "statements": 31, "missing": 0, "covered": 31, "percent": 100.0, "missing_lines_list": []}, {"path": "app/routers/__init__.py", "statements": 0, "missing": 0, "covered": 0, "percent": 100.0, "missing_lines_list": []}, {"path": "app/routers/health.py", "statements": 5, "missing": 0, "covered": 5, "percent": 100.0, "missing_lines_list": []}, {"path": "app/routers/requests.py", "statements": 42, "missing": 0, "covered": 42, "percent": 100.0, "missing_lines_list": []}, {"path": "app/schemas.py", "statements": 35, "missing": 0, "covered": 35, "percent": 100.0, "missing_lines_list": []}, {"path": "app/services/__init__.py", "statements": 0, "missing": 0, "covered": 0, "percent": 100.0, "missing_lines_list": []}, {"path": "app/services/request_service.py", "statements": 106, "missing": 0, "covered": 106, "percent": 100.0, "missing_lines_list": []}], "technique_sorted": [{"name": "Análise de valor-limite", "count": 30}, {"name": "Teste baseado em caso de uso", "count": 11}, {"name": "Teste negativo", "count": 10}, {"name": "Combinação de condições", "count": 10}, {"name": "Transição de estados", "count": 9}, {"name": "Particionamento de equivalência", "count": 5}, {"name": "Teste de contrato de API", "count": 4}, {"name": "Error guessing fundamentado", "count": 4}, {"name": "Teste de fluxo alternativo", "count": 2}, {"name": "Tabela de decisão", "count": 1}]};
+
+  document.getElementById("meta-row").innerHTML = `
+    <span>Branch: <strong>${DATA.meta.branch}</strong></span>
+    <span>Commit: <strong>${DATA.meta.commit}</strong></span>
+    <span>Data: <strong>${DATA.meta.date}</strong></span>
+  `;
+
+  const s = DATA.summary;
+  document.getElementById("cards").innerHTML = [
+    [s.total_cases, "Casos planejados"],
+    [s.total_tests_real, "Testes automatizados reais"],
+    [s.coverage_pct + "%", "Cobertura real de código"],
+    [s.automation_ratio + "%", "Automação do planejado"],
+    [s.total_reqs, "Requisitos/regras rastreados"],
+    [s.single_coverage_reqs, "Requisitos com 1 único caso"],
+    [s.top_technique_count, "Casos com técnica mais usada"],
+  ].map(([n, l]) => `<div class="card"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
+
+  document.getElementById("risk-tbody").innerHTML = DATA.risk_analysis.map(r => {
+    const bd = Object.entries(r.breakdown).map(([k, v]) => `${k}: ${v}`).join(", ");
+    return `<tr>
+      <td><span class="chip ${r.risk}">${r.risk}</span></td>
+      <td class="num">${r.total}</td>
+      <td class="num">${r.defect_oriented}</td>
+      <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill ${r.defect_oriented_pct === 100 ? 'good' : ''}" style="width:${r.defect_oriented_pct}%"></div></div><span>${r.defect_oriented_pct}%</span></div></td>
+      <td>${bd}</td>
+    </tr>`;
+  }).join("");
+
+  const critico = DATA.risk_analysis.find(r => r.risk === "Crítico");
+  const alto = DATA.risk_analysis.find(r => r.risk === "Alto");
+  document.getElementById("risk-finding").textContent =
+    `Risco Crítico: ${critico.defect_oriented_pct}% dos casos voltados a defeito (nenhum é só caminho feliz). ` +
+    `Risco Alto: apenas ${alto.defect_oriented_pct}% — explicado por Histórico/Persistência serem áreas de confirmação de estado, não de rejeição de entrada (ver documento completo).`;
+
+  document.getElementById("area-tbody").innerHTML = DATA.area_analysis.map(a => `
+    <tr>
+      <td>${a.func}</td>
+      <td class="num">${a.planned}</td>
+      <td class="num">${a.automated}</td>
+      <td class="num">${a.delta > 0 ? "+" + a.delta : a.delta}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("req-low-tbody").innerHTML = DATA.req_low.map(r => `
+    <tr><td><code>${r.id}</code></td><td>${r.label}</td><td class="num">${r.count}</td></tr>
+  `).join("");
+  document.getElementById("req-high-tbody").innerHTML = DATA.req_high.map(r => `
+    <tr><td><code>${r.id}</code></td><td>${r.label}</td><td class="num">${r.count}</td></tr>
+  `).join("");
+
+  document.getElementById("files-tbody").innerHTML = DATA.files_coverage.map(f => `
+    <tr>
+      <td><code>${f.path}</code></td>
+      <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill ${f.percent < 100 ? 'warn' : 'good'}" style="width:${f.percent}%"></div></div><span>${f.percent}%</span></div></td>
+    </tr>
+  `).join("");
+
+  const maxTech = Math.max(...DATA.technique_sorted.map(t => t.count), 1);
+  document.getElementById("tech-tbody").innerHTML = DATA.technique_sorted.map(t => `
+    <tr>
+      <td style="width:220px">${t.name}</td>
+      <td><div class="bar-cell"><div class="bar-track" style="width:100%"><div class="bar-fill" style="width:${(t.count/maxTech*100).toFixed(0)}%"></div></div><span>${t.count}</span></div></td>
+    </tr>
+  `).join("");
+</script>
+</body>
+</html>

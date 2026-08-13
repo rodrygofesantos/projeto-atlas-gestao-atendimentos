@@ -39,7 +39,9 @@ projeto-atlas-gestao-atendimentos/
 ├── Docs/                          # Documentação complementar
 │   ├── CASOS_DE_TESTE_FUNCIONAIS.md  # Casos de teste funcionais gerados a partir do prompt.md
 │   ├── PAINEL_ANALISE_TESTES.html    # Painel de cobertura PLANEJADA (não executa testes; abrir no navegador)
-│   └── PAINEL_COBERTURA_TESTES.html  # Painel de resultado REAL da suíte pytest (testes e cobertura de código)
+│   ├── PAINEL_COBERTURA_TESTES.html  # Painel de resultado REAL da suíte pytest (testes e cobertura de código)
+│   ├── ANALISE_DADOS_QUALIDADE.md    # Cruzamento entre planejamento e execução real (achados de qualidade)
+│   └── PAINEL_ANALISE_DADOS_QUALIDADE.html  # Painel visual da análise acima
 ├── tests/                          # Suíte automatizada (pytest), baseada nos casos em Docs/
 │   ├── conftest.py                 # Fixture do cliente de teste com banco SQLite em memória
 │   ├── helpers.py                  # Funções auxiliares de payload e datas para os testes
@@ -229,6 +231,15 @@ pytest --cov=app --cov-report=json:coverage.json --junitxml=junit.xml
 ```
 
 e regenere o painel a partir desses dois arquivos (`coverage.json` e `junit.xml`).
+
+## 14. Análise de dados de qualidade
+
+`Docs/ANALISE_DADOS_QUALIDADE.md` (e seu painel visual, `Docs/PAINEL_ANALISE_DADOS_QUALIDADE.html`) cruza o planejamento de testes com o resultado real de execução para responder perguntas que nenhum dos dois painéis anteriores responde isoladamente — por exemplo, se o esforço de teste está de fato concentrado nas áreas de maior risco, e se a automação cobre o que foi especificado. Os dados são extraídos programaticamente dos dois painéis já publicados (sem digitação manual), garantindo que a análise nunca diverge dos números originais. Principais achados:
+
+* O grupo de risco **Crítico** tem 100% dos casos voltados a expor defeito (negativo/limite/transição); nenhum é só caminho feliz.
+* A automação cobre **100% dos 86 casos planejados**, mais um teste extra que documenta uma lacuna real encontrada durante a implementação.
+* 8 requisitos/regras dependem de um único caso de teste — candidatos a atenção especial em revisões futuras.
+* Toda a cobertura de código real está no teto (100% em regras de negócio); a lacuna existente é só infraestrutura de sessão de banco, usada apenas em produção.
 
 ## Aviso
 
