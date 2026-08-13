@@ -56,7 +56,8 @@ projeto-atlas-gestao-atendimentos/
 │   └── test_contrato_erros.py
 ├── .env.example
 ├── .gitignore
-├── prompt.md                      # Prompt de QA usado para gerar os arquivos em Docs/
+├── prompt.md                      # Prompt de QA usado para gerar os casos de teste manuais em Docs/
+├── prompt-cobertura-testes.md      # Prompt usado para gerar os testes automatizados e o painel de cobertura
 ├── pytest.ini                      # Configuração do pytest e do pytest-cov
 ├── README.md
 ├── requirements.txt
@@ -190,7 +191,7 @@ O `prompt.md` restringe explicitamente o agente a criar apenas esses dois arquiv
 
 ## 13. Testes automatizados e cobertura de código
 
-A pasta `tests/` contém uma suíte `pytest` que automatiza os casos especificados em `Docs/CASOS_DE_TESTE_FUNCIONAIS.md`. Cada função de teste referencia o identificador do caso (`CTxxx`) no nome, para rastreabilidade com o documento.
+A pasta `tests/` contém uma suíte `pytest` que automatiza os casos especificados em `Docs/CASOS_DE_TESTE_FUNCIONAIS.md`. Cada função de teste referencia o identificador do caso (`CTxxx`) no nome, para rastreabilidade com o documento. O prompt usado para gerar essa suíte e o painel de cobertura está em [`prompt-cobertura-testes.md`](./prompt-cobertura-testes.md) — diferente de [`prompt.md`](./prompt.md), que gera apenas a especificação manual, sem executar nada.
 
 Cada teste roda contra um banco SQLite **em memória**, isolado por teste (via `dependency_overrides` do FastAPI), sem tocar no arquivo `data/atlas.db`.
 
