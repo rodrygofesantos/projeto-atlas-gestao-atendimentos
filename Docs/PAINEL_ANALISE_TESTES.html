@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Projeto Atlas — Painel de Análise dos Casos de Teste</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --text: #1b1f24;
+    --muted: #5b6470;
+    --border: #dde1e6;
+    --accent: #3255a4;
+    --accent-soft: #e7ecf7;
+    --crit: #a3323d;
+    --alta: #b5651d;
+    --media: #8a7c1f;
+    --baixa: #3a7d5c;
+    --chip-bg: #eef1f5;
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171c;
+    --panel: #1c2027;
+    --text: #e7e9ec;
+    --muted: #9aa3af;
+    --border: #2c313a;
+    --accent: #7d9bea;
+    --accent-soft: #212a3d;
+    --crit: #e5828c;
+    --alta: #e3a75e;
+    --media: #d9cc6d;
+    --baixa: #7fd6ab;
+    --chip-bg: #262b33;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171c;
+      --panel: #1c2027;
+      --text: #e7e9ec;
+      --muted: #9aa3af;
+      --border: #2c313a;
+      --accent: #7d9bea;
+      --accent-soft: #212a3d;
+      --crit: #e5828c;
+      --alta: #e3a75e;
+      --media: #d9cc6d;
+      --baixa: #7fd6ab;
+      --chip-bg: #262b33;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+  header.top {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  header.top h1 { margin: 0 0 6px; font-size: 1.55rem; }
+  header.top p.subtitle { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+  .meta-row strong { color: var(--text); }
+  .disclaimer {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  section { margin-bottom: 28px; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  h3 { font-size: 1rem; margin: 0 0 8px; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .card .num { font-size: 1.7rem; font-weight: 700; }
+  .card .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .bars { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 190px 1fr 46px; align-items: center; gap: 10px; font-size: 0.85rem; }
+  .bar-track { background: var(--chip-bg); border-radius: 6px; height: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 6px 0 0 6px; }
+  .bar-val { text-align: right; color: var(--muted); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  .risk-matrix td, .risk-matrix th { text-align: center; }
+  .risk-cell { border-radius: 8px; padding: 10px; font-size: 0.8rem; }
+  .risk-crit { background: color-mix(in srgb, var(--crit) 25%, transparent); }
+  .risk-alta { background: color-mix(in srgb, var(--alta) 25%, transparent); }
+  .risk-media { background: color-mix(in srgb, var(--media) 25%, transparent); }
+  .risk-baixa { background: color-mix(in srgb, var(--baixa) 25%, transparent); }
+  .chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--chip-bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .chip.Crítico, .chip.Crítica { color: var(--crit); }
+  .chip.Alto, .chip.Alta { color: var(--alta); }
+  .chip.Médio, .chip.Média { color: var(--media); }
+  .chip.Baixo, .chip.Baixa { color: var(--baixa); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .controls select, .controls input {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.85rem;
+  }
+  .controls input[type="search"] { flex: 1; min-width: 200px; }
+  .table-scroll { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+  .empty-state { padding: 24px; text-align: center; color: var(--muted); }
+  .qual-list { padding-left: 20px; }
+  .qual-list li { margin-bottom: 8px; }
+  footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 40px; }
+  .count-note { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Projeto Atlas — Painel de Análise dos Casos de Teste</h1>
+    <p class="subtitle">Planejamento e especificação de testes funcionais — não representa execução de testes.</p>
+    <div class="meta-row">
+      <span>Branch: <strong>main</strong></span>
+      <span>Commit: <strong>9e32c5e</strong></span>
+      <span>Data da análise: <strong>2026-08-13</strong></span>
+      <span>Fonte: <strong>Docs/CASOS_DE_TESTE_FUNCIONAIS.md</strong></span>
+    </div>
+    <div class="disclaimer">Este painel não representa execução de testes nem cobertura de código. Os indicadores refletem a cobertura planejada da especificação funcional.</div>
+  </header>
+
+  <section>
+    <h2>Indicadores principais</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <h2>Distribuição por prioridade</h2>
+      <div class="bars" id="bars-priority"></div>
+    </div>
+    <div class="panel">
+      <h2>Distribuição por tipo de teste</h2>
+      <div class="bars" id="bars-type"></div>
+    </div>
+    <div class="panel">
+      <h2>Distribuição por funcionalidade</h2>
+      <div class="bars" id="bars-func"></div>
+    </div>
+    <div class="panel">
+      <h2>Distribuição por técnica de teste</h2>
+      <div class="bars" id="bars-technique"></div>
+    </div>
+    <div class="panel">
+      <h2>Distribuição por nível de risco</h2>
+      <div class="bars" id="bars-risk"></div>
+    </div>
+    <div class="panel">
+      <h2>Requisitos/regras com maior concentração de casos</h2>
+      <div class="bars" id="bars-req"></div>
+      <p class="count-note">Top 10 identificadores com mais casos de teste associados.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Matriz de risco</h2>
+    <p class="count-note">Relaciona impacto × probabilidade por funcionalidade, com base nas evidências do repositório. Não representa defeitos confirmados.</p>
+    <div class="table-scroll">
+      <table class="risk-matrix" id="risk-matrix-table"></table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Análise qualitativa</h2>
+    <div class="grid-2">
+      <div>
+        <h3>Regras de negócio mais críticas</h3>
+        <ul class="qual-list">
+          <li>Cálculo automático de prioridade (RN010–RN014): determina o tratamento prestado ao cidadão; erros de fronteira alteram diretamente a fila de atendimento.</li>
+          <li>Duplicidade de solicitação ativa (RN015–RN017): previne retrabalho e inconsistência de atendimento para o mesmo cidadão e serviço.</li>
+          <li>Transições de status (RN018–RN021): garantem que o fluxo de atendimento não retroceda nem pule etapas, e que cancelamentos sejam justificados.</li>
+        </ul>
+        <h3>Principais fluxos cobertos</h3>
+        <ul class="qual-list">
+          <li>Criação com validação completa de entrada e normalização de dados.</li>
+          <li>Ciclo de vida completo de uma solicitação: OPEN → IN_ANALYSIS → RESOLVED/CANCELED.</li>
+          <li>Consulta, listagem, filtros combinados e ordenação por prioridade/prazo/criação.</li>
+          <li>Geração e consulta de histórico imutável via endpoints públicos.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pontos de atenção e riscos identificados</h3>
+        <ul class="qual-list">
+          <li>Risco identificado: verificação de duplicidade por leitura-depois-escrita, sem restrição de unicidade no banco, pode permitir duplicidade sob concorrência.</li>
+          <li>Possível inconsistência: colunas de data declaradas com fuso horário (UTC), mas a resposta observada não expõe offset explícito.</li>
+          <li>Risco identificado: filtro de listagem por nome de serviço (`ilike`) pode não normalizar acentuação da mesma forma que a verificação de duplicidade em Python.</li>
+          <li>Requisito não definido: não há edição de campos além do status após a criação da solicitação.</li>
+        </ul>
+        <h3>Ordem sugerida de execução por risco</h3>
+        <ol class="qual-list">
+          <li>Cálculo de prioridade e transições de status (risco crítico).</li>
+          <li>Duplicidade de solicitação ativa (risco crítico).</li>
+          <li>Cancelamento, histórico e persistência (risco alto).</li>
+          <li>Criação, listagem/filtros e consulta (risco médio).</li>
+          <li>Disponibilidade e contrato de erros (risco baixo).</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Rastreabilidade navegável</h2>
+    <div class="controls">
+      <input type="search" id="f-search" placeholder="Buscar por id ou título..." />
+      <select id="f-func"><option value="">Funcionalidade (todas)</option></select>
+      <select id="f-priority"><option value="">Prioridade (todas)</option></select>
+      <select id="f-type"><option value="">Tipo (todos)</option></select>
+      <select id="f-status"><option value="">Status (todos)</option></select>
+    </div>
+    <div class="table-scroll">
+      <table id="cases-table">
+        <thead>
+          <tr>
+            <th>Caso</th><th>Título</th><th>Funcionalidade</th><th>Prioridade</th>
+            <th>Tipo</th><th>Técnica</th><th>Requisitos</th><th>Status</th><th>Risco</th>
+          </tr>
+        </thead>
+        <tbody id="cases-tbody"></tbody>
+      </table>
+    </div>
+    <p class="count-note" id="table-count"></p>
+  </section>
+
+  <footer>Painel gerado a partir de 86 casos especificados em Docs/CASOS_DE_TESTE_FUNCIONAIS.md · Projeto Atlas</footer>
+</div>
+
+<script>
+  const CASES = [{"id": "CT001", "title": "Verificar disponibilidade da API", "func": "Disponibilidade", "priority": "Média", "type": "Positivo", "technique": "Teste de contrato de API", "reqs": ["RF001", "API006"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/routers/health.py"]}, {"id": "CT002", "title": "Criar solicitação com dados válidos e prioridade crítica", "func": "Criação", "priority": "Crítica", "type": "Positivo", "technique": "Particionamento de equivalência", "reqs": ["RF002", "RN009", "RN010", "RN014", "RN022", "API001"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/routers/requests.py", "app/services/request_service.py", "app/models.py"]}, {"id": "CT003", "title": "Normalizar documento do cidadão informado com máscara", "func": "Criação", "priority": "Alta", "type": "Positivo", "technique": "Error guessing fundamentado", "reqs": ["RF002", "RN001"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT004", "title": "Rejeitar documento com 10 dígitos (abaixo do mínimo)", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN002", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT005", "title": "Aceitar documento com exatamente 11 dígitos", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN002"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT006", "title": "Rejeitar documento com 12 dígitos (acima do máximo)", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN002", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT007", "title": "Rejeitar documento vazio", "func": "Criação", "priority": "Média", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF002", "RN002", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py", "app/schemas.py"]}, {"id": "CT008", "title": "Rejeitar criação com citizen_document omitido do corpo", "func": "Criação", "priority": "Média", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF002", "VAL001", "API007"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/schemas.py"]}, {"id": "CT009", "title": "Rejeitar nome de serviço vazio", "func": "Criação", "priority": "Média", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF002", "RN004", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT010", "title": "Rejeitar nome de serviço com 2 caracteres (abaixo do mínimo)", "func": "Criação", "priority": "Média", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN004", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT011", "title": "Aceitar nome de serviço com exatamente 3 caracteres", "func": "Criação", "priority": "Média", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN004"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT012", "title": "Aceitar nome de serviço com exatamente 100 caracteres", "func": "Criação", "priority": "Média", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN004"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT013", "title": "Rejeitar nome de serviço com 101 caracteres (acima do máximo)", "func": "Criação", "priority": "Média", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN004", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT014", "title": "Normalizar espaços nas extremidades do nome do serviço", "func": "Criação", "priority": "Média", "type": "Positivo", "technique": "Error guessing fundamentado", "reqs": ["RF002", "RN003"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/services/request_service.py"]}, {"id": "CT015", "title": "Rejeitar descrição com 9 caracteres (abaixo do mínimo)", "func": "Criação", "priority": "Média", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN005", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT016", "title": "Aceitar descrição com exatamente 10 caracteres", "func": "Criação", "priority": "Média", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN005"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT017", "title": "Aceitar descrição com exatamente 500 caracteres", "func": "Criação", "priority": "Média", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN005"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT018", "title": "Rejeitar descrição com 501 caracteres (acima do máximo)", "func": "Criação", "priority": "Média", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN005", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT019", "title": "Rejeitar impacto igual a 0 (abaixo do mínimo)", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN006", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT020", "title": "Aceitar impacto igual a 1 (mínimo válido)", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN006"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT021", "title": "Aceitar impacto igual a 5 (máximo válido)", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN006"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT022", "title": "Rejeitar impacto igual a 6 (acima do máximo)", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN006", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT023", "title": "Rejeitar urgência igual a 0 (abaixo do mínimo)", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN007", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT024", "title": "Rejeitar urgência igual a 6 (acima do máximo)", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN007", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT025", "title": "Rejeitar prazo (due_date) no passado", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN008", "API003"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT026", "title": "Aceitar prazo (due_date) igual à data atual", "func": "Criação", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN008"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT027", "title": "Rejeitar due_date com formato inválido", "func": "Criação", "priority": "Média", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF002", "VAL002", "API007"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/schemas.py"]}, {"id": "CT028", "title": "Garantir status inicial OPEN independentemente da entrada", "func": "Criação", "priority": "Alta", "type": "Positivo", "technique": "Teste de contrato de API", "reqs": ["RF002", "RN009"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/services/request_service.py", "app/schemas.py"]}, {"id": "CT029", "title": "Ignorar campo priority informado no corpo da requisição", "func": "Criação", "priority": "Alta", "type": "Fluxo alternativo", "technique": "Teste de fluxo alternativo", "reqs": ["RF002", "RN010"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/schemas.py", "app/services/request_service.py"]}, {"id": "CT030", "title": "Ignorar campo status informado no corpo da requisição de criação", "func": "Criação", "priority": "Alta", "type": "Fluxo alternativo", "technique": "Teste de fluxo alternativo", "reqs": ["RF002", "RN009"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/schemas.py", "app/services/request_service.py"]}, {"id": "CT031", "title": "Calcular prioridade LOW para impacto=1 e urgência=1", "func": "Prioridade", "priority": "Crítica", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN010", "RN011", "RN012", "RN013", "RN014"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT032", "title": "Calcular prioridade LOW para impacto=1 e urgência=2", "func": "Prioridade", "priority": "Crítica", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN010", "RN011", "RN012", "RN013", "RN014"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT033", "title": "Calcular prioridade MEDIUM para impacto=2 e urgência=2", "func": "Prioridade", "priority": "Crítica", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN010", "RN011", "RN012", "RN013", "RN014"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT034", "title": "Calcular prioridade MEDIUM para impacto=3 e urgência=3", "func": "Prioridade", "priority": "Crítica", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN010", "RN011", "RN012", "RN013", "RN014"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT035", "title": "Calcular prioridade HIGH para impacto=3 e urgência=4", "func": "Prioridade", "priority": "Crítica", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN010", "RN011", "RN012", "RN013", "RN014"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT036", "title": "Calcular prioridade HIGH para impacto=4 e urgência=4", "func": "Prioridade", "priority": "Crítica", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN010", "RN011", "RN012", "RN013", "RN014"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT037", "title": "Calcular prioridade CRITICAL para impacto=4 e urgência=5", "func": "Prioridade", "priority": "Crítica", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN010", "RN011", "RN012", "RN013", "RN014"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT038", "title": "Calcular prioridade CRITICAL para impacto=5 e urgência=5", "func": "Prioridade", "priority": "Crítica", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF002", "RN010", "RN011", "RN012", "RN013", "RN014"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT039", "title": "Bloquear duplicidade quando a solicitação existente está OPEN", "func": "Duplicidade", "priority": "Crítica", "type": "Negativo", "technique": "Combinação de condições", "reqs": ["RF002", "RN015", "API002"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT040", "title": "Bloquear duplicidade quando a solicitação existente está IN_ANALYSIS", "func": "Duplicidade", "priority": "Crítica", "type": "Negativo", "technique": "Combinação de condições", "reqs": ["RF002", "RN015", "API002"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT041", "title": "Permitir nova solicitação após a anterior estar RESOLVED", "func": "Duplicidade", "priority": "Alta", "type": "Positivo", "technique": "Combinação de condições", "reqs": ["RF002", "RN017"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT042", "title": "Permitir nova solicitação após a anterior estar CANCELED", "func": "Duplicidade", "priority": "Alta", "type": "Positivo", "technique": "Combinação de condições", "reqs": ["RF002", "RN017"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT043", "title": "Bloquear duplicidade ignorando maiúsculas/minúsculas e espaços no nome do serviço", "func": "Duplicidade", "priority": "Alta", "type": "Negativo", "technique": "Combinação de condições", "reqs": ["RF002", "RN016", "API002"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT044", "title": "Permitir solicitações do mesmo cidadão para serviços diferentes", "func": "Duplicidade", "priority": "Média", "type": "Positivo", "technique": "Combinação de condições", "reqs": ["RF002", "RN015"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/services/request_service.py"]}, {"id": "CT045", "title": "Permitir solicitações do mesmo serviço para cidadãos diferentes", "func": "Duplicidade", "priority": "Média", "type": "Positivo", "technique": "Combinação de condições", "reqs": ["RF002", "RN015"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/services/request_service.py"]}, {"id": "CT046", "title": "Bloquear duplicidade comparando documentos normalizados com e sem máscara", "func": "Duplicidade", "priority": "Alta", "type": "Negativo", "technique": "Combinação de condições", "reqs": ["RF002", "RN001", "RN015", "API002"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT047", "title": "Consultar solicitação existente pelo identificador", "func": "Consulta", "priority": "Média", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF003"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/routers/requests.py", "app/services/request_service.py"]}, {"id": "CT048", "title": "Retornar 404 ao consultar identificador inexistente", "func": "Consulta", "priority": "Média", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF003", "API004"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/routers/requests.py", "app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT049", "title": "Rejeitar identificador de path em formato inválido", "func": "Consulta", "priority": "Baixa", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF003", "VAL003", "API007"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/routers/requests.py"]}, {"id": "CT050", "title": "Listar todas as solicitações sem filtros", "func": "Listagem e filtros", "priority": "Média", "type": "Positivo", "technique": "Particionamento de equivalência", "reqs": ["RF004"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/routers/requests.py", "app/services/request_service.py"]}, {"id": "CT051", "title": "Listar solicitações quando não há nenhuma persistida", "func": "Listagem e filtros", "priority": "Baixa", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF004"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/routers/requests.py", "app/services/request_service.py"]}, {"id": "CT052", "title": "Filtrar solicitações por status", "func": "Listagem e filtros", "priority": "Média", "type": "Positivo", "technique": "Particionamento de equivalência", "reqs": ["RF005"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/routers/requests.py", "app/services/request_service.py"]}, {"id": "CT053", "title": "Filtrar solicitações por prioridade", "func": "Listagem e filtros", "priority": "Média", "type": "Positivo", "technique": "Particionamento de equivalência", "reqs": ["RF005"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/routers/requests.py", "app/services/request_service.py"]}, {"id": "CT054", "title": "Filtrar solicitações por documento do cidadão informado com máscara", "func": "Listagem e filtros", "priority": "Média", "type": "Positivo", "technique": "Error guessing fundamentado", "reqs": ["RF005", "RN001"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/routers/requests.py", "app/services/request_service.py"]}, {"id": "CT055", "title": "Filtrar solicitações por nome do serviço (busca parcial e sem diferenciar caixa)", "func": "Listagem e filtros", "priority": "Média", "type": "Positivo", "technique": "Particionamento de equivalência", "reqs": ["RF005"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/routers/requests.py", "app/services/request_service.py"]}, {"id": "CT056", "title": "Filtrar solicitações por intervalo de prazo (due_date_from/due_date_to)", "func": "Listagem e filtros", "priority": "Média", "type": "Positivo", "technique": "Combinação de condições", "reqs": ["RF005"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/routers/requests.py", "app/services/request_service.py"]}, {"id": "CT057", "title": "Combinar múltiplos filtros simultaneamente", "func": "Listagem e filtros", "priority": "Média", "type": "Positivo", "technique": "Combinação de condições", "reqs": ["RF005"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/routers/requests.py", "app/services/request_service.py"]}, {"id": "CT058", "title": "Rejeitar valor de status fora do enum no filtro de listagem", "func": "Listagem e filtros", "priority": "Baixa", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF005", "VAL003", "API007"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/routers/requests.py"]}, {"id": "CT059", "title": "Ordenar resultados por prioridade (CRITICAL antes de HIGH, MEDIUM e LOW)", "func": "Listagem e filtros", "priority": "Alta", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF004", "RN024"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT060", "title": "Ordenar por prazo mais próximo dentro da mesma prioridade", "func": "Listagem e filtros", "priority": "Alta", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF004", "RN024"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT061", "title": "Ordenar por data de criação quando prioridade e prazo são iguais", "func": "Listagem e filtros", "priority": "Média", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF004", "RN024"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/services/request_service.py"]}, {"id": "CT062", "title": "Transicionar de OPEN para IN_ANALYSIS", "func": "Atualização de status", "priority": "Crítica", "type": "Transição", "technique": "Transição de estados", "reqs": ["RF006", "RN018", "RN022"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT063", "title": "Transicionar de OPEN para CANCELED com motivo válido", "func": "Atualização de status", "priority": "Crítica", "type": "Transição", "technique": "Transição de estados", "reqs": ["RF006", "RN018", "RN021", "RN022"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT064", "title": "Rejeitar transição não permitida de OPEN para RESOLVED", "func": "Atualização de status", "priority": "Crítica", "type": "Negativo", "technique": "Transição de estados", "reqs": ["RF006", "RN018", "API005"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT065", "title": "Transicionar de IN_ANALYSIS para RESOLVED", "func": "Atualização de status", "priority": "Crítica", "type": "Transição", "technique": "Transição de estados", "reqs": ["RF006", "RN018", "RN022"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT066", "title": "Transicionar de IN_ANALYSIS para CANCELED com motivo válido", "func": "Atualização de status", "priority": "Crítica", "type": "Transição", "technique": "Transição de estados", "reqs": ["RF006", "RN018", "RN021", "RN022"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py"]}, {"id": "CT067", "title": "Rejeitar transição não permitida de IN_ANALYSIS para OPEN", "func": "Atualização de status", "priority": "Crítica", "type": "Negativo", "technique": "Transição de estados", "reqs": ["RF006", "RN018", "API005"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT068", "title": "Rejeitar qualquer transição a partir de RESOLVED (estado final)", "func": "Atualização de status", "priority": "Crítica", "type": "Negativo", "technique": "Transição de estados", "reqs": ["RF006", "RN019", "API005"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT069", "title": "Rejeitar qualquer transição a partir de CANCELED (estado final)", "func": "Atualização de status", "priority": "Crítica", "type": "Negativo", "technique": "Transição de estados", "reqs": ["RF006", "RN019", "API005"], "status": "Pronto para execução", "risk": "Crítico", "evidence": ["app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT070", "title": "Rejeitar transição para o mesmo status atual", "func": "Atualização de status", "priority": "Alta", "type": "Negativo", "technique": "Transição de estados", "reqs": ["RF006", "RN020", "API005"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/services/request_service.py"]}, {"id": "CT071", "title": "Rejeitar atualização de status de solicitação inexistente", "func": "Atualização de status", "priority": "Média", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF006", "API004"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/routers/requests.py", "app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT072", "title": "Rejeitar new_status fora do enum RequestStatus", "func": "Atualização de status", "priority": "Baixa", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF006", "VAL002", "API007"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/schemas.py"]}, {"id": "CT073", "title": "Rejeitar cancelamento sem cancellation_reason", "func": "Cancelamento", "priority": "Alta", "type": "Negativo", "technique": "Tabela de decisão", "reqs": ["RF006", "RN021", "API003"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/services/request_service.py"]}, {"id": "CT074", "title": "Rejeitar cancellation_reason com 9 caracteres (abaixo do mínimo)", "func": "Cancelamento", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF006", "RN021", "API003"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/services/request_service.py"]}, {"id": "CT075", "title": "Aceitar cancellation_reason com exatamente 10 caracteres", "func": "Cancelamento", "priority": "Alta", "type": "Limite", "technique": "Análise de valor-limite", "reqs": ["RF006", "RN021"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/services/request_service.py"]}, {"id": "CT076", "title": "Rejeitar cancellation_reason composto apenas por espaços", "func": "Cancelamento", "priority": "Alta", "type": "Negativo", "technique": "Error guessing fundamentado", "reqs": ["RF006", "RN021", "API003"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/services/request_service.py"]}, {"id": "CT077", "title": "Armazenar o motivo do cancelamento no histórico", "func": "Cancelamento", "priority": "Alta", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF006", "RF007", "RN021", "RN022"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/services/request_service.py"]}, {"id": "CT078", "title": "Gerar histórico inicial com um único registro de criação", "func": "Histórico", "priority": "Alta", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF007", "RN022"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/services/request_service.py"]}, {"id": "CT079", "title": "Registrar histórico em ordem cronológica após uma transição", "func": "Histórico", "priority": "Alta", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF007", "RN022", "RN023"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/services/request_service.py", "app/models.py"]}, {"id": "CT080", "title": "Rejeitar consulta de histórico de solicitação inexistente", "func": "Histórico", "priority": "Média", "type": "Negativo", "technique": "Teste negativo", "reqs": ["RF007", "API004"], "status": "Pronto para execução", "risk": "Baixo", "evidence": ["app/routers/requests.py", "app/services/request_service.py", "app/exceptions.py"]}, {"id": "CT081", "title": "Confirmar ausência de novo registro de histórico após transição rejeitada", "func": "Histórico", "priority": "Alta", "type": "Negativo", "technique": "Teste baseado em caso de uso", "reqs": ["RF007", "RN022"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/services/request_service.py"]}, {"id": "CT082", "title": "Confirmar persistência da solicitação criada em nova consulta", "func": "Persistência", "priority": "Alta", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF002", "RF003"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/models.py", "app/services/request_service.py"]}, {"id": "CT083", "title": "Confirmar persistência da alteração de status em consultas subsequentes", "func": "Persistência", "priority": "Alta", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF006", "RF003"], "status": "Pronto para execução", "risk": "Alto", "evidence": ["app/models.py", "app/services/request_service.py"]}, {"id": "CT084", "title": "Confirmar atualização do campo updated_at após transição de status", "func": "Persistência", "priority": "Média", "type": "Positivo", "technique": "Teste baseado em caso de uso", "reqs": ["RF006"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/models.py"]}, {"id": "CT085", "title": "Confirmar formato de detail em erros de regra de negócio", "func": "Contrato e tratamento de erros", "priority": "Média", "type": "Contrato", "technique": "Teste de contrato de API", "reqs": ["API002", "API003", "API004", "API005"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/routers/requests.py", "app/exceptions.py"]}, {"id": "CT086", "title": "Diferenciar o formato de erro de validação automática do Pydantic", "func": "Contrato e tratamento de erros", "priority": "Média", "type": "Contrato", "technique": "Teste de contrato de API", "reqs": ["API007"], "status": "Pronto para execução", "risk": "Médio", "evidence": ["app/schemas.py"]}];
+
+  function count(arr, key) {
+    const m = new Map();
+    for (const item of arr) {
+      const v = item[key];
+      m.set(v, (m.get(v) || 0) + 1);
+    }
+    return m;
+  }
+
+  function countReqs(arr) {
+    const m = new Map();
+    for (const item of arr) {
+      for (const r of item.reqs) {
+        m.set(r, (m.get(r) || 0) + 1);
+      }
+    }
+    return m;
+  }
+
+  function renderCards() {
+    const total = CASES.length;
+    const critical = CASES.filter(c => c.priority === "Crítica").length;
+    const high = CASES.filter(c => c.priority === "Alta").length;
+    const negative = CASES.filter(c => c.type === "Negativo").length;
+    const boundary = CASES.filter(c => c.type === "Limite").length;
+    const reqSet = new Set();
+    CASES.forEach(c => c.reqs.forEach(r => reqSet.add(r)));
+    const blocked = CASES.filter(c => c.status !== "Pronto para execução").length;
+    const funcs = new Set(CASES.map(c => c.func)).size;
+
+    const cards = [
+      [total, "Total de casos especificados"],
+      [critical, "Casos de prioridade crítica"],
+      [high, "Casos de prioridade alta"],
+      [negative, "Casos negativos"],
+      [boundary, "Casos de limite (fronteira)"],
+      [reqSet.size, "Requisitos/regras cobertos"],
+      [blocked, "Itens bloqueados por definição"],
+      [funcs, "Funcionalidades cobertas"],
+    ];
+    document.getElementById("cards").innerHTML = cards.map(([n, l]) =>
+      `<div class="card"><div class="num">${n}</div><div class="lbl">${l}</div></div>`
+    ).join("");
+  }
+
+  function renderBars(containerId, map, order) {
+    const el = document.getElementById(containerId);
+    const entries = order
+      ? order.filter(k => map.has(k)).map(k => [k, map.get(k)])
+      : [...map.entries()].sort((a, b) => b[1] - a[1]);
+    const max = Math.max(...entries.map(e => e[1]), 1);
+    el.innerHTML = entries.map(([label, n]) => `
+      <div class="bar-row">
+        <span title="${label}">${label}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${(n / max * 100).toFixed(0)}%"></div></div>
+        <span class="bar-val">${n}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderRiskMatrix() {
+    const funcs = [...new Set(CASES.map(c => c.func))];
+    const riskByFunc = new Map();
+    funcs.forEach(f => {
+      const items = CASES.filter(c => c.func === f);
+      const counts = count(items, "risk");
+      const order = ["Crítico", "Alto", "Médio", "Baixo"];
+      const top = order.find(r => counts.has(r)) || "Baixo";
+      riskByFunc.set(f, top);
+    });
+    const cls = { "Crítico": "risk-crit", "Alto": "risk-alta", "Médio": "risk-media", "Baixo": "risk-baixa" };
+    let html = "<thead><tr><th>Funcionalidade</th><th>Nível de risco predominante</th><th>Casos associados</th><th>Justificativa</th></tr></thead><tbody>";
+    const justif = {
+      "Disponibilidade": "Endpoint simples, sem regra de negócio associada.",
+      "Criação": "Múltiplas validações de entrada; erro impacta diretamente o cadastro do cidadão.",
+      "Prioridade": "Erro de cálculo altera a ordem de atendimento de toda a fila.",
+      "Duplicidade": "Falha permite atendimento duplicado ou inconsistência de dados do cidadão.",
+      "Consulta": "Leitura simples, sem efeito colateral.",
+      "Listagem e filtros": "Erros de filtro/ordenação afetam a priorização visual, não os dados.",
+      "Atualização de status": "Falha pode corromper o fluxo de atendimento ou burlar estados finais.",
+      "Cancelamento": "Falha pode cancelar sem justificativa auditável.",
+      "Histórico": "Falha compromete a rastreabilidade e auditoria do atendimento.",
+      "Persistência": "Falha compromete a confiabilidade dos dados entre requisições.",
+      "Contrato e tratamento de erros": "Impacta a previsibilidade de integração de clientes da API.",
+    };
+    for (const f of funcs) {
+      const n = CASES.filter(c => c.func === f).length;
+      html += `<tr><td>${f}</td><td><span class="risk-cell ${cls[riskByFunc.get(f)]}">${riskByFunc.get(f)}</span></td><td>${n}</td><td style="text-align:left">${justif[f] || ""}</td></tr>`;
+    }
+    html += "</tbody>";
+    document.getElementById("risk-matrix-table").innerHTML = html;
+  }
+
+  function populateSelect(id, values) {
+    const el = document.getElementById(id);
+    [...values].sort().forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v; opt.textContent = v;
+      el.appendChild(opt);
+    });
+  }
+
+  function renderTable() {
+    const search = document.getElementById("f-search").value.trim().toLowerCase();
+    const func = document.getElementById("f-func").value;
+    const priority = document.getElementById("f-priority").value;
+    const type = document.getElementById("f-type").value;
+    const status = document.getElementById("f-status").value;
+
+    const filtered = CASES.filter(c => {
+      if (func && c.func !== func) return false;
+      if (priority && c.priority !== priority) return false;
+      if (type && c.type !== type) return false;
+      if (status && c.status !== status) return false;
+      if (search && !(c.id.toLowerCase().includes(search) || c.title.toLowerCase().includes(search))) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById("cases-tbody");
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state">Nenhum caso corresponde aos filtros selecionados.</div></td></tr>`;
+    } else {
+      tbody.innerHTML = filtered.map(c => `
+        <tr>
+          <td>${c.id}</td>
+          <td>${c.title}</td>
+          <td>${c.func}</td>
+          <td><span class="chip ${c.priority}">${c.priority}</span></td>
+          <td>${c.type}</td>
+          <td>${c.technique}</td>
+          <td>${c.reqs.join(", ")}</td>
+          <td>${c.status}</td>
+          <td><span class="chip ${c.risk}">${c.risk}</span></td>
+        </tr>
+      `).join("");
+    }
+    document.getElementById("table-count").textContent =
+      `Exibindo ${filtered.length} de ${CASES.length} casos especificados.`;
+  }
+
+  renderCards();
+  renderBars("bars-priority", count(CASES, "priority"), ["Crítica", "Alta", "Média", "Baixa"]);
+  renderBars("bars-type", count(CASES, "type"));
+  renderBars("bars-func", count(CASES, "func"));
+  renderBars("bars-technique", count(CASES, "technique"));
+  renderBars("bars-risk", count(CASES, "risk"), ["Crítico", "Alto", "Médio", "Baixo"]);
+  {
+    const reqCounts = [...countReqs(CASES).entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    renderBars("bars-req", new Map(reqCounts));
+  }
+  renderRiskMatrix();
+
+  populateSelect("f-func", new Set(CASES.map(c => c.func)));
+  populateSelect("f-priority", new Set(CASES.map(c => c.priority)));
+  populateSelect("f-type", new Set(CASES.map(c => c.type)));
+  populateSelect("f-status", new Set(CASES.map(c => c.status)));
+  ["f-search", "f-func", "f-priority", "f-type", "f-status"].forEach(id =>
+    document.getElementById(id).addEventListener("input", renderTable)
+  );
+  renderTable();
+</script>
+</body>
+</html>

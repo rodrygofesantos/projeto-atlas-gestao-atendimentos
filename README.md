@@ -143,6 +143,30 @@ http://127.0.0.1:8000/docs
 }
 ```
 
+## 11. Geração de casos de teste com IA (prompt.md)
+
+O arquivo [`prompt.md`](./prompt.md) contém um prompt de engenharia de qualidade que instrui um agente de IA (usado neste projeto: Claude, via Claude Code) a analisar integralmente o código-fonte deste repositório e produzir, sem alterar nenhum arquivo de produção, dois artefatos de análise:
+
+* `Docs/CASOS_DE_TESTE_FUNCIONAIS.md` — especificação completa de casos de teste funcionais, manuais e rastreáveis, com identificação, escopo, estratégia de teste, catálogo de dados de teste, casos de teste (agrupados por funcionalidade e numerados sequencialmente), matriz de rastreabilidade, resumo da cobertura planejada e lacunas/riscos identificados.
+* `Docs/PAINEL_ANALISE_TESTES.html` — painel visual, responsivo e autocontido (HTML/CSS/JS puros, sem dependências externas), com indicadores quantitativos, distribuição por prioridade/tipo/funcionalidade/técnica/risco, matriz de risco e uma tabela de rastreabilidade navegável e filtrável. O painel deixa explícito que representa **cobertura planejada da especificação**, não execução de testes.
+
+### Como executar o prompt
+
+1. Abra este repositório em um agente de IA com acesso de leitura/escrita ao código (por exemplo, o Claude Code).
+2. Peça ao agente para executar o conteúdo de `prompt.md` (ex.: "execute o prompt.md").
+3. O agente deve ler o código-fonte listado no prompt, projetar os casos de teste e gerar os dois arquivos dentro de `Docs/`.
+4. Abra `Docs/PAINEL_ANALISE_TESTES.html` diretamente no navegador (não é necessário servidor) para visualizar o painel.
+
+O `prompt.md` restringe explicitamente o agente a criar apenas esses dois arquivos, sem modificar `app/`, `requirements.txt` ou este README — por isso a atualização deste README e a publicação no GitHub são feitas como passos manuais separados, após a geração dos artefatos.
+
+## 12. Status do projeto — o que já foi realizado
+
+* **API implementada por completo**: todos os endpoints da seção 9, todas as regras de negócio da seção 8 (normalização, cálculo de prioridade, duplicidade, transições de status, histórico e ordenação) e persistência em SQLite.
+* **Ambiente validado**: ambiente virtual criado e dependências instaladas com sucesso (com Python 3.13 — em macOS com Python 3.14 como versão padrão, `pydantic-core` não possui wheel pré-compilada e falha ao compilar via PyO3; recomenda-se usar Python 3.12 ou 3.13).
+* **Validação funcional manual**: todos os endpoints foram exercitados manualmente (criação com cálculo de prioridade, normalização de documento, bloqueio de duplicidade, validações com HTTP 422, transições de status válidas e inválidas, e consulta de histórico), confirmando o comportamento descrito na seção 8.
+* **Publicação no GitHub**: repositório publicado em [rodrygofesantos/projeto-atlas-gestao-atendimentos](https://github.com/rodrygofesantos/projeto-atlas-gestao-atendimentos).
+* **Casos de teste e painel de análise gerados por IA**: especificação funcional completa (86 casos de teste rastreáveis a 41 requisitos/regras) e painel de análise gerados a partir de `prompt.md`, disponíveis em `Docs/CASOS_DE_TESTE_FUNCIONAIS.md` e `Docs/PAINEL_ANALISE_TESTES.html`.
+
 ## Aviso
 
 > Este repositório foi criado para apoiar a análise de regras de negócio e a geração de casos de teste funcionais. Os testes automatizados não fazem parte desta etapa.
