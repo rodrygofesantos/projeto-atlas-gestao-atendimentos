@@ -37,8 +37,11 @@ projeto-atlas-gestao-atendimentos/
 ├── data/
 │   └── atlas.db                  # Banco SQLite (criado automaticamente)
 ├── Docs/                          # Documentação complementar
+│   ├── CASOS_DE_TESTE_FUNCIONAIS.md  # Casos de teste funcionais gerados a partir do prompt.md
+│   └── PAINEL_ANALISE_TESTES.html    # Painel visual de análise dos casos de teste (abrir no navegador)
 ├── .env.example
 ├── .gitignore
+├── prompt.md                      # Prompt de QA usado para gerar os arquivos em Docs/
 ├── README.md
 └── requirements.txt
 ```
