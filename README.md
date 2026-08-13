@@ -38,7 +38,8 @@ projeto-atlas-gestao-atendimentos/
 │   └── atlas.db                  # Banco SQLite (criado automaticamente)
 ├── Docs/                          # Documentação complementar
 │   ├── CASOS_DE_TESTE_FUNCIONAIS.md  # Casos de teste funcionais gerados a partir do prompt.md
-│   └── PAINEL_ANALISE_TESTES.html    # Painel visual de análise dos casos de teste (abrir no navegador)
+│   ├── PAINEL_ANALISE_TESTES.html    # Painel de cobertura PLANEJADA (não executa testes; abrir no navegador)
+│   └── PAINEL_COBERTURA_TESTES.html  # Painel de resultado REAL da suíte pytest (testes e cobertura de código)
 ├── tests/                          # Suíte automatizada (pytest), baseada nos casos em Docs/
 │   ├── conftest.py                 # Fixture do cliente de teste com banco SQLite em memória
 │   ├── helpers.py                  # Funções auxiliares de payload e datas para os testes
@@ -185,7 +186,7 @@ O `prompt.md` restringe explicitamente o agente a criar apenas esses dois arquiv
 * **Validação funcional manual**: todos os endpoints foram exercitados manualmente (criação com cálculo de prioridade, normalização de documento, bloqueio de duplicidade, validações com HTTP 422, transições de status válidas e inválidas, e consulta de histórico), confirmando o comportamento descrito na seção 8.
 * **Publicação no GitHub**: repositório publicado em [rodrygofesantos/projeto-atlas-gestao-atendimentos](https://github.com/rodrygofesantos/projeto-atlas-gestao-atendimentos).
 * **Casos de teste e painel de análise gerados por IA**: especificação funcional completa (86 casos de teste rastreáveis a 41 requisitos/regras) e painel de análise gerados a partir de `prompt.md`, disponíveis em `Docs/CASOS_DE_TESTE_FUNCIONAIS.md` e `Docs/PAINEL_ANALISE_TESTES.html`.
-* **Testes automatizados e cobertura de código**: suíte `pytest` com 87 testes (implementando os 86 casos especificados, mais um teste extra que documenta uma lacuna identificada na análise), atingindo **99% de cobertura de linhas** em `app/` — ver seção 13.
+* **Testes automatizados e cobertura de código**: suíte `pytest` com 87 testes (implementando os 86 casos especificados, mais um teste extra que documenta uma lacuna identificada na análise), atingindo **98,5% de cobertura de linhas** em `app/` — ver seção 13.
 
 ## 13. Testes automatizados e cobertura de código
 
@@ -214,9 +215,19 @@ open htmlcov/index.html
 
 ### Resultado observado
 
-87 testes, 100% de sucesso, 99% de cobertura de linhas em `app/` (a única lacuna são as linhas do gerenciamento de sessão em `app/database.py` usadas apenas em produção, substituídas nos testes pelo banco em memória).
+87 testes, 100% de sucesso, 98,5% de cobertura de linhas em `app/` (a única lacuna são as linhas do gerenciamento de sessão em `app/database.py` usadas apenas em produção, substituídas nos testes pelo banco em memória).
 
 Durante a escrita dos testes, uma imprecisão foi encontrada e corrigida no `Docs/CASOS_DE_TESTE_FUNCIONAIS.md`: o caso de filtro por nome de serviço (CT055) descrevia "busca parcial", mas o código usa `ilike()` sem wildcards `%`, ou seja, o filtro exige o valor completo (correspondência exata, case-insensitive apenas para ASCII). O documento e o painel HTML já foram atualizados para refletir o comportamento real.
+
+### Painel de cobertura e testes automatizados
+
+`Docs/PAINEL_COBERTURA_TESTES.html` é um painel autocontido (sem dependências externas) com o **resultado real** de uma execução da suíte: quantidade de testes, aprovados/reprovados, percentual de cobertura por arquivo (com as linhas exatas não cobertas) e quantidade de testes por área funcional. Diferente de `Docs/PAINEL_ANALISE_TESTES.html` (que é planejamento e não executa nada), este painel reflete números de uma execução de fato — e por isso é um retrato do commit indicado em seu cabeçalho. Para atualizá-lo após mudanças no código ou nos testes:
+
+```bash
+pytest --cov=app --cov-report=json:coverage.json --junitxml=junit.xml
+```
+
+e regenere o painel a partir desses dois arquivos (`coverage.json` e `junit.xml`).
 
 ## Aviso
 

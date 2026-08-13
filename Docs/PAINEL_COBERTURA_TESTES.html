@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Projeto Atlas — Painel de Cobertura e Testes Automatizados</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --text: #1b1f24; --muted: #5b6470;
+    --border: #dde1e6; --accent: #2e7d5b; --accent-soft: #e5f3ec;
+    --bad: #a3323d; --warn: #b5651d; --chip-bg: #eef1f5;
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171c; --panel: #1c2027; --text: #e7e9ec; --muted: #9aa3af;
+    --border: #2c313a; --accent: #6fcf9e; --accent-soft: #1c2c24;
+    --bad: #e5828c; --warn: #e3a75e; --chip-bg: #262b33;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171c; --panel: #1c2027; --text: #e7e9ec; --muted: #9aa3af;
+      --border: #2c313a; --accent: #6fcf9e; --accent-soft: #1c2c24;
+      --bad: #e5828c; --warn: #e3a75e; --chip-bg: #262b33;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+  header.top {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 28px; margin-bottom: 20px;
+  }
+  header.top h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header.top p.subtitle { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.85rem; color: var(--muted); }
+  .meta-row strong { color: var(--text); }
+  section { margin-bottom: 26px; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .card .num { font-size: 1.8rem; font-weight: 700; }
+  .card .num.good { color: var(--accent); }
+  .card .num.bad { color: var(--bad); }
+  .card .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  .bar-track { background: var(--chip-bg); border-radius: 6px; height: 14px; overflow: hidden; width: 140px; }
+  .bar-fill { height: 100%; background: var(--accent); }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-cell { display: flex; align-items: center; gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .bars { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 200px 1fr 40px; align-items: center; gap: 10px; font-size: 0.85rem; }
+  .bar-row .bar-track { width: auto; }
+  code { background: var(--chip-bg); padding: 1px 5px; border-radius: 5px; font-size: 0.85em; }
+  .note { font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+  footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 36px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Projeto Atlas — Painel de Cobertura e Testes Automatizados</h1>
+    <p class="subtitle">Resultado real de uma execução de <code>pytest --cov=app</code> (não é planejamento — reflete a suíte em <code>tests/</code> executada de fato).</p>
+    <div class="meta-row" id="meta-row"></div>
+  </header>
+
+  <section>
+    <h2>Indicadores principais</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Cobertura por arquivo</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Arquivo</th><th class="num">Statements</th><th class="num">Cobertas</th><th class="num">Faltando</th><th>Cobertura</th></tr>
+        </thead>
+        <tbody id="files-tbody"></tbody>
+      </table>
+    </div>
+    <p class="note" id="missing-note"></p>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <h2>Testes por área funcional</h2>
+      <div class="bars" id="bars-modules"></div>
+    </div>
+    <div class="panel">
+      <h2>Como reproduzir este resultado</h2>
+      <p style="font-size:0.9rem">Instale as dependências de desenvolvimento e rode a suíte com cobertura:</p>
+      <pre style="background:var(--chip-bg); padding:12px; border-radius:8px; overflow-x:auto; font-size:0.82rem"><code>pip install -r requirements-dev.txt
+pytest --cov=app --cov-report=json:coverage.json --junitxml=junit.xml</code></pre>
+      <p class="note">Este painel é um retrato de um commit específico (ver cabeçalho). Rode o comando acima e regenere o painel para refletir mudanças futuras no código ou nos testes.</p>
+    </div>
+  </section>
+
+  <footer>Painel gerado a partir de coverage.json e junit.xml de uma execução real da suíte · Projeto Atlas</footer>
+</div>
+
+<script>
+  const DATA = {"meta": {"branch": "main", "commit": "4afdc1c", "date": "2026-08-13", "python_version": "3.13.2", "total_time": 1.04}, "tests": {"total": 87, "passed": 87, "failed": 0, "skipped": 0}, "coverage": {"percent": 98.5, "statements": 267, "covered": 263, "missing": 4, "files_100pct": 11, "files_total": 12}, "files": [{"path": "app/__init__.py", "statements": 0, "missing": 0, "covered": 0, "percent": 100.0, "missing_lines_list": []}, {"path": "app/database.py", "statements": 17, "missing": 4, "covered": 13, "percent": 76.5, "missing_lines_list": [31, 32, 33, 35]}, {"path": "app/enums.py", "statements": 11, "missing": 0, "covered": 11, "percent": 100.0, "missing_lines_list": []}, {"path": "app/exceptions.py", "statements": 13, "missing": 0, "covered": 13, "percent": 100.0, "missing_lines_list": []}, {"path": "app/main.py", "statements": 7, "missing": 0, "covered": 7, "percent": 100.0, "missing_lines_list": []}, {"path": "app/models.py", "statements": 31, "missing": 0, "covered": 31, "percent": 100.0, "missing_lines_list": []}, {"path": "app/routers/__init__.py", "statements": 0, "missing": 0, "covered": 0, "percent": 100.0, "missing_lines_list": []}, {"path": "app/routers/health.py", "statements": 5, "missing": 0, "covered": 5, "percent": 100.0, "missing_lines_list": []}, {"path": "app/routers/requests.py", "statements": 42, "missing": 0, "covered": 42, "percent": 100.0, "missing_lines_list": []}, {"path": "app/schemas.py", "statements": 35, "missing": 0, "covered": 35, "percent": 100.0, "missing_lines_list": []}, {"path": "app/services/__init__.py", "statements": 0, "missing": 0, "covered": 0, "percent": 100.0, "missing_lines_list": []}, {"path": "app/services/request_service.py", "statements": 106, "missing": 0, "covered": 106, "percent": 100.0, "missing_lines_list": []}], "modules": [{"file": "Criação", "count": 29}, {"file": "Listagem e filtros", "count": 13}, {"file": "Atualização de status", "count": 11}, {"file": "Duplicidade", "count": 8}, {"file": "Prioridade", "count": 8}, {"file": "Cancelamento", "count": 5}, {"file": "Histórico", "count": 4}, {"file": "Consulta", "count": 3}, {"file": "Persistência", "count": 3}, {"file": "Contrato e tratamento de erros", "count": 2}, {"file": "Disponibilidade", "count": 1}]};
+
+  document.getElementById("meta-row").innerHTML = `
+    <span>Branch: <strong>${DATA.meta.branch}</strong></span>
+    <span>Commit: <strong>${DATA.meta.commit}</strong></span>
+    <span>Data da execução: <strong>${DATA.meta.date}</strong></span>
+    <span>Python: <strong>${DATA.meta.python_version}</strong></span>
+    <span>Tempo total: <strong>${DATA.meta.total_time}s</strong></span>
+  `;
+
+  const cardsData = [
+    [DATA.tests.total, "Testes automatizados", ""],
+    [DATA.tests.passed, "Testes aprovados", "good"],
+    [DATA.tests.failed, "Testes reprovados", DATA.tests.failed > 0 ? "bad" : "good"],
+    [DATA.tests.skipped, "Testes ignorados (skip)", ""],
+    [DATA.coverage.percent + "%", "Cobertura total de linhas", DATA.coverage.percent >= 90 ? "good" : "warn"],
+    [DATA.coverage.statements, "Linhas de código (statements)", ""],
+    [DATA.coverage.missing, "Linhas não cobertas", DATA.coverage.missing > 0 ? "warn" : "good"],
+    [`${DATA.coverage.files_100pct}/${DATA.coverage.files_total}`, "Arquivos com 100% de cobertura", ""],
+  ];
+  document.getElementById("cards").innerHTML = cardsData.map(([n, l, cls]) => `
+    <div class="card"><div class="num ${cls}">${n}</div><div class="lbl">${l}</div></div>
+  `).join("");
+
+  document.getElementById("files-tbody").innerHTML = DATA.files.map(f => `
+    <tr>
+      <td><code>${f.path}</code></td>
+      <td class="num">${f.statements}</td>
+      <td class="num">${f.covered}</td>
+      <td class="num">${f.missing}</td>
+      <td>
+        <div class="bar-cell">
+          <div class="bar-track"><div class="bar-fill ${f.percent < 100 ? 'warn' : ''}" style="width:${f.percent}%"></div></div>
+          <span>${f.percent}%</span>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+
+  const withGaps = DATA.files.filter(f => f.missing_lines_list && f.missing_lines_list.length > 0);
+  document.getElementById("missing-note").textContent = withGaps.length
+    ? "Linhas não cobertas: " + withGaps.map(f => `${f.path} (${f.missing_lines_list.join(", ")})`).join("; ") + "."
+    : "Todas as linhas de app/ foram exercitadas pela suíte.";
+
+  const maxModule = Math.max(...DATA.modules.map(m => m.count), 1);
+  document.getElementById("bars-modules").innerHTML = DATA.modules.map(m => `
+    <div class="bar-row">
+      <span>${m.file}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(m.count / maxModule * 100).toFixed(0)}%"></div></div>
+      <span style="text-align:right; color:var(--muted)">${m.count}</span>
+    </div>
+  `).join("");
+</script>
+</body>
+</html>
