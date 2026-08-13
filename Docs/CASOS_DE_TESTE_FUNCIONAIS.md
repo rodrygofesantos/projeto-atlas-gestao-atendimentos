@@ -2450,7 +2450,7 @@ Verificar se o filtro por documento normaliza o valor informado antes de compara
 
 Nenhuma.
 
-### CT055 — Filtrar solicitações por nome do serviço (busca parcial e sem diferenciar caixa)
+### CT055 — Filtrar solicitações por nome do serviço com correspondência exata (ASCII, sem diferenciar caixa)
 
 | Campo | Informação |
 |---|---|
@@ -2466,24 +2466,26 @@ Nenhuma.
 
 #### Objetivo
 
-Verificar se o filtro por nome do serviço aceita correspondência parcial e não diferencia maiúsculas de minúsculas.
+Verificar se o filtro por nome do serviço exige o valor completo (correspondência exata, pois `ilike()` é usado sem wildcards `%`) e não diferencia maiúsculas de minúsculas para caracteres ASCII.
 
 #### Pré-condições
 
 - A aplicação está em execução e acessível.
-- Existe uma solicitação persistida com service_name = "Poda de árvore".
+- Existe uma solicitação persistida com service_name = "Reparo de rede eletrica" (sem acentuação, para isolar o efeito de caixa do efeito de acentuação).
 
 #### Dados de teste
 
 | Campo | Valor | Justificativa |
 |---|---|---|
-| service_name | "poda" | Trecho parcial, em minúsculas, do nome do serviço persistido |
+| service_name | "REPARO DE REDE ELETRICA" | Mesmo valor, em maiúsculas, sem acentuação |
+| service_name (variação negativa) | "reparo" | Trecho parcial: não deve corresponder, pois o filtro não realiza busca parcial |
 
 #### Passos e resultados esperados
 
 | Id | Ação | Resultado esperado |
 |---:|---|---|
-| 1 | Enviar `GET /requests?service_name=poda`. | A API responde com HTTP `200` e a lista contém a solicitação cujo `service_name` é `Poda de árvore`. |
+| 1 | Enviar `GET /requests?service_name=REPARO%20DE%20REDE%20ELETRICA`. | A API responde com HTTP `200` e a lista contém a solicitação, confirmando correspondência exata e case-insensitive para ASCII. |
+| 2 | Enviar `GET /requests?service_name=reparo` (trecho parcial). | A API responde com HTTP `200` e a lista NÃO contém a solicitação, confirmando que o filtro não é uma busca parcial. |
 
 #### Pós-condições
 

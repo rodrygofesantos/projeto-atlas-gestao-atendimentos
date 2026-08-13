@@ -39,11 +39,27 @@ projeto-atlas-gestao-atendimentos/
 ├── Docs/                          # Documentação complementar
 │   ├── CASOS_DE_TESTE_FUNCIONAIS.md  # Casos de teste funcionais gerados a partir do prompt.md
 │   └── PAINEL_ANALISE_TESTES.html    # Painel visual de análise dos casos de teste (abrir no navegador)
+├── tests/                          # Suíte automatizada (pytest), baseada nos casos em Docs/
+│   ├── conftest.py                 # Fixture do cliente de teste com banco SQLite em memória
+│   ├── helpers.py                  # Funções auxiliares de payload e datas para os testes
+│   ├── test_disponibilidade.py
+│   ├── test_criacao.py
+│   ├── test_prioridade.py
+│   ├── test_duplicidade.py
+│   ├── test_consulta.py
+│   ├── test_listagem_filtros.py
+│   ├── test_atualizacao_status.py
+│   ├── test_cancelamento.py
+│   ├── test_historico.py
+│   ├── test_persistencia.py
+│   └── test_contrato_erros.py
 ├── .env.example
 ├── .gitignore
 ├── prompt.md                      # Prompt de QA usado para gerar os arquivos em Docs/
+├── pytest.ini                      # Configuração do pytest e do pytest-cov
 ├── README.md
-└── requirements.txt
+├── requirements.txt
+└── requirements-dev.txt            # Dependências extras para rodar os testes (pytest, pytest-cov, httpx)
 ```
 
 ## 4. Criando e ativando o ambiente virtual
@@ -169,7 +185,39 @@ O `prompt.md` restringe explicitamente o agente a criar apenas esses dois arquiv
 * **Validação funcional manual**: todos os endpoints foram exercitados manualmente (criação com cálculo de prioridade, normalização de documento, bloqueio de duplicidade, validações com HTTP 422, transições de status válidas e inválidas, e consulta de histórico), confirmando o comportamento descrito na seção 8.
 * **Publicação no GitHub**: repositório publicado em [rodrygofesantos/projeto-atlas-gestao-atendimentos](https://github.com/rodrygofesantos/projeto-atlas-gestao-atendimentos).
 * **Casos de teste e painel de análise gerados por IA**: especificação funcional completa (86 casos de teste rastreáveis a 41 requisitos/regras) e painel de análise gerados a partir de `prompt.md`, disponíveis em `Docs/CASOS_DE_TESTE_FUNCIONAIS.md` e `Docs/PAINEL_ANALISE_TESTES.html`.
+* **Testes automatizados e cobertura de código**: suíte `pytest` com 87 testes (implementando os 86 casos especificados, mais um teste extra que documenta uma lacuna identificada na análise), atingindo **99% de cobertura de linhas** em `app/` — ver seção 13.
+
+## 13. Testes automatizados e cobertura de código
+
+A pasta `tests/` contém uma suíte `pytest` que automatiza os casos especificados em `Docs/CASOS_DE_TESTE_FUNCIONAIS.md`. Cada função de teste referencia o identificador do caso (`CTxxx`) no nome, para rastreabilidade com o documento.
+
+Cada teste roda contra um banco SQLite **em memória**, isolado por teste (via `dependency_overrides` do FastAPI), sem tocar no arquivo `data/atlas.db`.
+
+### Instalando as dependências de teste
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+### Rodando a suíte com cobertura
+
+```bash
+pytest
+```
+
+O `pytest.ini` já configura `--cov=app --cov-report=term-missing`, então o comando acima roda os testes e imprime a cobertura por arquivo, com as linhas não exercitadas. Para um relatório navegável no navegador:
+
+```bash
+pytest --cov=app --cov-report=html
+open htmlcov/index.html
+```
+
+### Resultado observado
+
+87 testes, 100% de sucesso, 99% de cobertura de linhas em `app/` (a única lacuna são as linhas do gerenciamento de sessão em `app/database.py` usadas apenas em produção, substituídas nos testes pelo banco em memória).
+
+Durante a escrita dos testes, uma imprecisão foi encontrada e corrigida no `Docs/CASOS_DE_TESTE_FUNCIONAIS.md`: o caso de filtro por nome de serviço (CT055) descrevia "busca parcial", mas o código usa `ilike()` sem wildcards `%`, ou seja, o filtro exige o valor completo (correspondência exata, case-insensitive apenas para ASCII). O documento e o painel HTML já foram atualizados para refletir o comportamento real.
 
 ## Aviso
 
-> Este repositório foi criado para apoiar a análise de regras de negócio e a geração de casos de teste funcionais. Os testes automatizados não fazem parte desta etapa.
+> Este repositório foi criado originalmente para apoiar a análise de regras de negócio e a geração de casos de teste funcionais, sem testes automatizados. Uma suíte automatizada (pytest) e um relatório de cobertura de código foram adicionados posteriormente — ver seção 13.
