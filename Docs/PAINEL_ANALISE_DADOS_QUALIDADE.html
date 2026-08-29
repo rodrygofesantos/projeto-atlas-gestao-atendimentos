@@ -2,195 +2,350 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<title>Projeto Atlas — Análise de Dados de Qualidade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Painel executivo de qualidade e cobertura dos testes do Projeto Atlas." />
+<title>Projeto Atlas — Painel de Qualidade e Cobertura dos Testes</title>
 <style>
   :root {
-    --bg: #f5f6f8; --panel: #ffffff; --text: #1b1f24; --muted: #5b6470;
-    --border: #dde1e6; --accent: #6a3fa0; --accent-soft: #efe7f7;
-    --good: #2e7d5b; --bad: #a3323d; --warn: #b5651d; --chip-bg: #eef1f5;
-  }
-  :root[data-theme="dark"] {
-    --bg: #14171c; --panel: #1c2027; --text: #e7e9ec; --muted: #9aa3af;
-    --border: #2c313a; --accent: #b28fe0; --accent-soft: #241d33;
-    --good: #6fcf9e; --bad: #e5828c; --warn: #e3a75e; --chip-bg: #262b33;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #14171c; --panel: #1c2027; --text: #e7e9ec; --muted: #9aa3af;
-      --border: #2c313a; --accent: #b28fe0; --accent-soft: #241d33;
-      --good: #6fcf9e; --bad: #e5828c; --warn: #e3a75e; --chip-bg: #262b33;
-    }
+    --blue-700: #163a5f;
+    --blue-600: #226aa8;
+    --blue-500: #2f80c9;
+    --blue-300: #56b4e9;
+    --blue-100: #eaf5fc;
+    --green-700: #2f7657;
+    --green-600: #3f8f6b;
+    --green-100: #e8f5ee;
+    --yellow-700: #a66e00;
+    --yellow-500: #e8a317;
+    --yellow-100: #fff5d6;
+    --red-600: #d9534f;
+    --red-100: #fdecec;
+    --ink: #17202a;
+    --muted: #667085;
+    --muted-strong: #475467;
+    --canvas: #f5f7fa;
+    --surface: #ffffff;
+    --line: #dfe5ec;
+    --line-strong: #c9d3df;
+    --shadow: 0 10px 30px rgba(22, 58, 95, 0.07);
+    --radius: 16px;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.5;
+    color: var(--ink);
+    background: var(--canvas);
+    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
-  header.top {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 24px 28px; margin-bottom: 20px;
+  a { color: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid rgba(47, 128, 201, 0.38); outline-offset: 3px; }
+  .shell { width: min(1280px, calc(100% - 40px)); margin: 0 auto; padding: 24px 0 48px; }
+  .masthead { overflow: hidden; color: #fff; background: var(--blue-700); border-radius: 20px; box-shadow: var(--shadow); }
+  .masthead__bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+  .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 0.84rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+  .brand__mark { display: grid; width: 28px; height: 28px; place-items: center; color: var(--blue-700); background: #fff; border-radius: 8px 8px 8px 2px; font-weight: 850; }
+  .panel-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .panel-nav a { padding: 7px 10px; color: rgba(255, 255, 255, 0.76); border-radius: 8px; font-size: 0.78rem; font-weight: 650; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
+  .panel-nav a:hover, .panel-nav a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, 0.13); }
+  .masthead__body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 38px; align-items: end; padding: 42px 38px 32px; }
+  .eyebrow { margin: 0 0 8px; color: var(--blue-300); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  h1 { max-width: 760px; margin: 0; font-size: clamp(2rem, 4vw, 2.7rem); line-height: 1.12; letter-spacing: -0.035em; }
+  .masthead__subtitle { max-width: 710px; margin: 14px 0 0; color: rgba(255, 255, 255, 0.78); font-size: 0.98rem; }
+  .health-stamp { min-width: 188px; padding: 16px 18px; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; }
+  .health-stamp__label { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: rgba(255, 255, 255, 0.72); font-size: 0.74rem; font-weight: 750; text-transform: uppercase; }
+  .status-dot { width: 8px; height: 8px; background: #70d39f; border-radius: 50%; box-shadow: 0 0 0 4px rgba(112, 211, 159, 0.15); }
+  .health-stamp strong { font-size: 1.16rem; }
+  .meta-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #fff; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 16px 16px; }
+  .meta-item { min-width: 0; padding: 14px 18px; border-right: 1px solid var(--line); }
+  .meta-item:last-child { border-right: 0; }
+  .meta-item span { display: block; margin-bottom: 2px; color: var(--muted); font-size: 0.7rem; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase; }
+  .meta-item strong { display: block; overflow: hidden; font-size: 0.84rem; text-overflow: ellipsis; white-space: nowrap; }
+  main { padding-top: 34px; }
+  section { margin-bottom: 34px; }
+  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 15px; }
+  .section-heading h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.5rem); letter-spacing: -0.02em; }
+  .section-heading p { max-width: 620px; margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+  .source-tag { flex: 0 0 auto; padding: 6px 9px; color: var(--blue-700); background: var(--blue-100); border-radius: 6px; font-size: 0.72rem; font-weight: 750; }
+  .overview-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr); gap: 16px; }
+  .health-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; min-height: 278px; padding: 30px; color: #fff; background: var(--blue-600); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .health-card .eyebrow { color: #bde4f8; }
+  .health-card h3 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.15rem); line-height: 1.15; letter-spacing: -0.025em; }
+  .health-card__copy { max-width: 590px; margin: 12px 0 24px; color: rgba(255, 255, 255, 0.78); font-size: 0.91rem; }
+  .pass-line { display: flex; align-items: baseline; gap: 10px; }
+  .pass-line strong { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 0.95; letter-spacing: -0.055em; }
+  .pass-line span { color: rgba(255, 255, 255, 0.74); font-size: 0.84rem; font-weight: 650; }
+  .health-card__facts { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 170px; }
+  .health-fact { padding: 12px 14px; background: rgba(255, 255, 255, 0.1); border-left: 3px solid rgba(255, 255, 255, 0.5); }
+  .health-fact strong { display: block; font-size: 1.35rem; }
+  .health-fact span { color: rgba(255, 255, 255, 0.72); font-size: 0.76rem; }
+  .kpi-stack { display: grid; gap: 16px; }
+  .kpi { position: relative; overflow: hidden; padding: 22px 22px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .kpi::after { position: absolute; right: 0; bottom: 0; left: 0; height: 4px; background: var(--blue-500); content: ""; }
+  .kpi--success::after { background: var(--green-600); }
+  .kpi--attention::after { background: var(--yellow-500); }
+  .kpi__label { color: var(--muted-strong); font-size: 0.76rem; font-weight: 750; text-transform: uppercase; }
+  .kpi__row { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-top: 6px; }
+  .kpi__value { font-size: 2.05rem; font-weight: 800; letter-spacing: -0.045em; }
+  .kpi__status { margin-bottom: 5px; padding: 4px 7px; color: var(--green-700); background: var(--green-100); border-radius: 5px; font-size: 0.7rem; font-weight: 800; }
+  .kpi__status--attention { color: var(--yellow-700); background: var(--yellow-100); }
+  .kpi__description { margin: 7px 0 0; color: var(--muted); font-size: 0.79rem; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .panel__header { padding: 22px 24px 0; }
+  .panel__header h3 { margin: 0; font-size: 1.03rem; letter-spacing: -0.01em; }
+  .panel__header p { margin: 5px 0 0; color: var(--muted); font-size: 0.8rem; }
+  .panel__body { padding: 20px 24px 24px; }
+  .execution-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .flow-step { position: relative; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-right: 0; }
+  .flow-step:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .flow-step:last-child { border-right: 1px solid var(--line); border-radius: 0 var(--radius) var(--radius) 0; }
+  .flow-step:not(:last-child)::after { position: absolute; z-index: 2; top: 50%; right: -8px; width: 14px; height: 14px; background: var(--surface); border-top: 1px solid var(--line); border-right: 1px solid var(--line); content: ""; transform: translateY(-50%) rotate(45deg); }
+  .flow-step__label { color: var(--muted); font-size: 0.74rem; font-weight: 700; }
+  .flow-step__value { display: block; margin-top: 4px; font-size: 1.75rem; font-weight: 800; }
+  .flow-step__note { display: block; margin-top: 3px; color: var(--muted); font-size: 0.72rem; }
+  .flow-step--success .flow-step__value { color: var(--green-700); }
+  .delta-callout { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 11px 14px; color: var(--blue-700); background: var(--blue-100); border-left: 3px solid var(--blue-500); border-radius: 0 8px 8px 0; font-size: 0.8rem; }
+  .delta-callout strong { white-space: nowrap; }
+  .two-column { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(360px, 0.84fr); gap: 16px; }
+  .risk-list, .tech-list { display: grid; gap: 15px; }
+  .bar-row { display: grid; grid-template-columns: minmax(120px, 0.7fr) minmax(180px, 1.7fr) 58px; gap: 12px; align-items: center; }
+  .bar-label strong { display: block; font-size: 0.82rem; }
+  .bar-label span { color: var(--muted); font-size: 0.69rem; }
+  .bar-track { position: relative; height: 10px; overflow: hidden; background: #edf1f5; border-radius: 999px; }
+  .bar-fill { height: 100%; background: var(--blue-500); border-radius: inherit; transform-origin: left; animation: reveal 620ms ease-out both; }
+  .bar-fill--critical { background: var(--red-600); }
+  .bar-fill--high { background: var(--yellow-500); }
+  .bar-fill--medium { background: var(--blue-500); }
+  .bar-fill--low { background: var(--green-600); }
+  .bar-value { text-align: right; font-size: 0.79rem; font-variant-numeric: tabular-nums; }
+  @keyframes reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .coverage-layout { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 24px; align-items: center; }
+  .coverage-ring { position: relative; width: 166px; height: 166px; }
+  .coverage-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .coverage-ring circle { fill: none; stroke-width: 11; }
+  .coverage-ring__track { stroke: #e8edf2; }
+  .coverage-ring__value { stroke: var(--blue-500); stroke-linecap: round; }
+  .coverage-ring__label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .coverage-ring__label strong { font-size: 1.9rem; letter-spacing: -0.045em; }
+  .coverage-ring__label span { color: var(--muted); font-size: 0.68rem; font-weight: 700; }
+  .coverage-facts { display: grid; gap: 11px; }
+  .coverage-fact { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 9px; border-bottom: 1px solid var(--line); font-size: 0.8rem; }
+  .coverage-fact span { color: var(--muted); }
+  .coverage-fact strong { font-variant-numeric: tabular-nums; }
+  .attention-note { margin-top: 14px; padding: 12px 13px; color: #6f4d08; background: var(--yellow-100); border-left: 3px solid var(--yellow-500); border-radius: 0 8px 8px 0; font-size: 0.77rem; }
+  .table-wrap { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { position: sticky; z-index: 1; top: 0; color: var(--muted-strong); background: #f8fafc; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+  tbody tr:hover { background: var(--blue-100); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.numeric, th.numeric { text-align: right; font-variant-numeric: tabular-nums; }
+  code { color: var(--blue-700); font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.74rem; }
+  .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 5px; font-size: 0.68rem; font-weight: 800; white-space: nowrap; }
+  .status-badge--ok { color: var(--green-700); background: var(--green-100); }
+  .status-badge--attention { color: var(--yellow-700); background: var(--yellow-100); }
+  .mini-bar { min-width: 130px; }
+  .mini-bar__top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-size: 0.72rem; }
+  .insights-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+  .insight { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 13px; padding: 22px; background: var(--surface); }
+  .insight__index { display: grid; width: 30px; height: 30px; place-items: center; color: var(--blue-700); background: var(--blue-100); border-radius: 8px; font-size: 0.72rem; font-weight: 850; }
+  .insight--attention .insight__index { color: var(--yellow-700); background: var(--yellow-100); }
+  .insight h4 { margin: 1px 0 5px; font-size: 0.89rem; }
+  .insight p { margin: 0; color: var(--muted); font-size: 0.78rem; }
+  .requirement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .requirement-list { display: grid; gap: 9px; }
+  .requirement-item { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .requirement-item:last-child { border-bottom: 0; }
+  .requirement-item span { color: var(--muted-strong); font-size: 0.76rem; }
+  .requirement-item strong { font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  footer { display: flex; justify-content: space-between; gap: 24px; margin-top: 12px; padding: 22px 4px 0; color: var(--muted); border-top: 1px solid var(--line-strong); font-size: 0.75rem; }
+  @media (max-width: 980px) {
+    .masthead__body { grid-template-columns: 1fr; }
+    .health-stamp { width: fit-content; }
+    .meta-strip { grid-template-columns: repeat(3, 1fr); }
+    .meta-item:nth-child(3) { border-right: 0; }
+    .meta-item:nth-child(n+4) { border-top: 1px solid var(--line); }
+    .overview-grid, .two-column { grid-template-columns: 1fr; }
+    .kpi-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  header.top h1 { margin: 0 0 6px; font-size: 1.5rem; }
-  header.top p.subtitle { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
-  .meta-row { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.85rem; color: var(--muted); }
-  .meta-row strong { color: var(--text); }
-  section { margin-bottom: 26px; }
-  h2 { font-size: 1.1rem; margin: 0 0 6px; }
-  h2 .num { color: var(--accent); }
-  p.hint { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-  .card .num { font-size: 1.7rem; font-weight: 700; color: var(--accent); }
-  .card .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; }
-  td.num, th.num { text-align: right; }
-  .bar-track { background: var(--chip-bg); border-radius: 6px; height: 14px; overflow: hidden; }
-  .bar-fill { height: 100%; background: var(--accent); }
-  .bar-fill.good { background: var(--good); }
-  .bar-fill.warn { background: var(--warn); }
-  .bar-cell { display: flex; align-items: center; gap: 8px; }
-  .bar-cell .bar-track { width: 120px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
-  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--chip-bg); font-size: 0.75rem; font-weight: 600; }
-  .chip.Crítico { color: var(--bad); } .chip.Alto { color: var(--warn); }
-  .chip.Médio { color: #8a7c1f; } .chip.Baixo { color: var(--good); }
-  .finding { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; font-size: 0.9rem; }
-  footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 36px; }
+  @media (max-width: 720px) {
+    .shell { width: min(100% - 24px, 1280px); padding-top: 12px; }
+    .masthead__bar { align-items: flex-start; padding: 16px 18px; }
+    .panel-nav { justify-content: flex-end; }
+    .masthead__body { padding: 30px 22px 25px; }
+    .meta-strip { grid-template-columns: repeat(2, 1fr); }
+    .meta-item, .meta-item:nth-child(3) { border-right: 1px solid var(--line); border-top: 1px solid var(--line); }
+    .meta-item:nth-child(odd) { border-right: 0; }
+    .meta-item:first-child, .meta-item:nth-child(2) { border-top: 0; }
+    .health-card { grid-template-columns: 1fr; min-height: 0; padding: 24px; }
+    .health-card__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .execution-flow { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .flow-step, .flow-step:first-child, .flow-step:last-child { border: 1px solid var(--line); border-radius: 10px; }
+    .flow-step:not(:last-child)::after { display: none; }
+    .coverage-layout { grid-template-columns: 1fr; }
+    .coverage-ring { margin: 0 auto; }
+    .requirement-grid, .insights-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .masthead__bar { display: block; }
+    .panel-nav { margin-top: 14px; }
+    .panel-nav a { padding-left: 0; padding-right: 12px; }
+    .panel-nav a:hover, .panel-nav a[aria-current="page"] { background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+    .meta-strip, .kpi-stack, .execution-flow { grid-template-columns: 1fr; }
+    .meta-item, .meta-item:nth-child(odd), .meta-item:nth-child(3) { border-right: 0; border-top: 1px solid var(--line); }
+    .meta-item:first-child { border-top: 0; }
+    .health-card__facts { grid-template-columns: 1fr; }
+    .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+    .bar-row { grid-template-columns: minmax(100px, 0.8fr) minmax(115px, 1.2fr) 48px; gap: 8px; }
+    .panel__header { padding: 19px 18px 0; }
+    .panel__body { padding: 17px 18px 20px; }
+    footer { flex-direction: column; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  @media print {
+    body { background: #fff; }
+    .shell { width: 100%; padding: 0; }
+    .panel, .health-card, .masthead { box-shadow: none; break-inside: avoid; }
+    .panel-nav { display: none; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header class="top">
-    <h1>Projeto Atlas — Análise de Dados de Qualidade</h1>
-    <p class="subtitle">Cruzamento entre o planejamento de testes (Docs/PAINEL_ANALISE_TESTES.html) e a execução real (Docs/PAINEL_COBERTURA_TESTES.html). Documento completo em Docs/ANALISE_DADOS_QUALIDADE.md.</p>
-    <div class="meta-row" id="meta-row"></div>
+<div class="shell">
+  <header>
+    <div class="masthead">
+      <div class="masthead__bar">
+        <div class="brand"><span class="brand__mark" aria-hidden="true">A</span> Projeto Atlas</div>
+        <nav class="panel-nav" aria-label="Painéis de qualidade">
+          <a href="PAINEL_ANALISE_DADOS_QUALIDADE.html" aria-current="page">Visão integrada</a>
+          <a href="PAINEL_COBERTURA_TESTES.html">Execução e cobertura</a>
+          <a href="PAINEL_ANALISE_TESTES.html">Planejamento</a>
+        </nav>
+      </div>
+      <div class="masthead__body">
+        <div>
+          <p class="eyebrow">Qualidade de software</p>
+          <h1>Painel de Qualidade e Cobertura dos Testes</h1>
+          <p class="masthead__subtitle">Leitura integrada do planejamento funcional e da execução real da suíte automatizada, com foco em saúde, cobertura, risco e rastreabilidade.</p>
+        </div>
+        <div class="health-stamp" aria-label="Situação geral da suíte: saudável">
+          <div class="health-stamp__label"><span class="status-dot" aria-hidden="true"></span>Situação geral</div>
+          <strong>Suíte saudável</strong>
+        </div>
+      </div>
+    </div>
+    <div class="meta-strip" id="meta-strip" aria-label="Metadados técnicos da execução"></div>
   </header>
-
-  <section>
-    <h2>Indicadores-chave desta análise</h2>
-    <div class="cards" id="cards"></div>
-  </section>
-
-  <section class="panel">
-    <h2>Achado 1 — Risco x tipo de teste</h2>
-    <p class="hint">% de casos "voltados a defeito" (Negativo, Limite ou Transição) por nível de risco.</p>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Risco</th><th class="num">Total</th><th class="num">Voltados a defeito</th><th>%</th><th>Distribuição</th></tr></thead>
-        <tbody id="risk-tbody"></tbody>
-      </table>
-    </div>
-    <div class="finding" id="risk-finding" style="margin-top:14px"></div>
-  </section>
-
-  <section class="panel">
-    <h2>Achado 2 — Casos planejados x testes automatizados</h2>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Área funcional</th><th class="num">Planejado</th><th class="num">Automatizado</th><th class="num">Diferença</th></tr></thead>
-        <tbody id="area-tbody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="grid-2">
-    <div class="panel">
-      <h2>Achado 3a — Requisitos com 1 único caso</h2>
-      <p class="hint">Pontos frágeis de rastreabilidade.</p>
-      <table><tbody id="req-low-tbody"></tbody></table>
-    </div>
-    <div class="panel">
-      <h2>Achado 3b — Requisitos com mais casos</h2>
-      <table><tbody id="req-high-tbody"></tbody></table>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Achado 4 — Cobertura real por arquivo</h2>
-    <table id="files-table"><tbody id="files-tbody"></tbody></table>
-  </section>
-
-  <section class="panel">
-    <h2>Achado 5 — Técnicas de teste utilizadas</h2>
-    <table><tbody id="tech-tbody"></tbody></table>
-  </section>
-
-  <footer>Análise derivada de Docs/PAINEL_ANALISE_TESTES.html e Docs/PAINEL_COBERTURA_TESTES.html · Projeto Atlas</footer>
+  <main>
+    <section aria-labelledby="overview-title">
+      <div class="section-heading">
+        <div><h2 id="overview-title">Resumo executivo</h2><p>A suíte executou sem falhas e cobre integralmente os casos funcionais planejados.</p></div>
+        <span class="source-tag">Execução real · pytest</span>
+      </div>
+      <div class="overview-grid">
+        <article class="health-card">
+          <div>
+            <p class="eyebrow">Resultado da execução</p>
+            <h3>Todos os testes foram aprovados</h3>
+            <p class="health-card__copy">Nenhuma falha ou teste ignorado foi registrado. A suíte inclui os 86 casos especificados e um teste adicional de regressão.</p>
+            <div class="pass-line"><strong id="pass-ratio">87/87</strong><span>testes aprovados</span></div>
+          </div>
+          <div class="health-card__facts">
+            <div class="health-fact"><strong id="failed-count">0</strong><span>reprovados</span></div>
+            <div class="health-fact"><strong id="skipped-count">0</strong><span>ignorados</span></div>
+          </div>
+        </article>
+        <div class="kpi-stack">
+          <article class="kpi kpi--success">
+            <span class="kpi__label">Cobertura de linhas</span>
+            <div class="kpi__row"><strong class="kpi__value" id="coverage-kpi">98,5%</strong><span class="kpi__status">Saudável</span></div>
+            <p class="kpi__description">263 de 267 statements foram exercitados.</p>
+          </article>
+          <article class="kpi kpi--attention">
+            <span class="kpi__label">Ponto de atenção</span>
+            <div class="kpi__row"><strong class="kpi__value" id="missing-kpi">4 linhas</strong><span class="kpi__status kpi__status--attention">Revisar</span></div>
+            <p class="kpi__description">Concentradas em <code>app/database.py</code>, na sessão substituída pelos testes.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="planning-title">
+      <div class="section-heading"><div><h2 id="planning-title">Planejamento x execução</h2><p>Comparação entre o conjunto especificado, sua automação e o resultado observado.</p></div></div>
+      <div class="execution-flow" id="execution-flow"></div>
+      <div class="delta-callout"><strong>+1 teste adicional</strong><span>Listagem e filtros possui um teste de regressão além dos 86 casos planejados; nenhuma área ficou abaixo do planejado.</span></div>
+    </section>
+    <section class="two-column" aria-label="Análises de risco e cobertura">
+      <article class="panel">
+        <div class="panel__header"><h3>Risco x orientação dos testes</h3><p>Percentual de casos negativos, de limite ou transição em cada nível de risco.</p></div>
+        <div class="panel__body"><div class="risk-list" id="risk-list"></div><div class="attention-note">O risco Alto tem menor proporção de testes voltados a defeito porque Histórico e Persistência verificam registro de estado. Em Cancelamento, 4 dos 5 casos são negativos ou de limite.</div></div>
+      </article>
+      <article class="panel">
+        <div class="panel__header"><h3>Cobertura do código</h3><p>Relação entre statements exercitados e não cobertos.</p></div>
+        <div class="panel__body">
+          <div class="coverage-layout">
+            <div class="coverage-ring" aria-label="Cobertura total de 98,5 por cento">
+              <svg viewBox="0 0 120 120" role="img" aria-hidden="true"><circle class="coverage-ring__track" cx="60" cy="60" r="48"></circle><circle class="coverage-ring__value" cx="60" cy="60" r="48" pathLength="100" stroke-dasharray="98.5 100"></circle></svg>
+              <div class="coverage-ring__label"><strong>98,5%</strong><span>COBERTURA TOTAL</span></div>
+            </div>
+            <div class="coverage-facts"><div class="coverage-fact"><span>Statements</span><strong>267</strong></div><div class="coverage-fact"><span>Cobertos</span><strong>263</strong></div><div class="coverage-fact"><span>Não cobertos</span><strong>4</strong></div><div class="coverage-fact"><span>Arquivos em 100%</span><strong>11 de 12</strong></div></div>
+          </div>
+          <div class="attention-note"><strong>Escopo da lacuna:</strong> linhas 31, 32, 33 e 35 de <code>app/database.py</code>, todas no corpo de <code>get_db()</code>.</div>
+        </div>
+      </article>
+    </section>
+    <section aria-labelledby="files-title">
+      <div class="section-heading"><div><h2 id="files-title">Cobertura por arquivo</h2><p>Arquivos com lacunas aparecem primeiro; percentuais iguais são ordenados pelo caminho.</p></div><span class="source-tag">12 arquivos analisados</span></div>
+      <article class="panel"><div class="panel__body"><div class="table-wrap"><table aria-label="Cobertura de linhas por arquivo"><thead><tr><th>Arquivo</th><th class="numeric">Statements</th><th class="numeric">Cobertas</th><th class="numeric">Não cobertas</th><th>Cobertura</th><th>Status</th></tr></thead><tbody id="files-tbody"></tbody></table></div></div></article>
+    </section>
+    <section class="two-column" aria-label="Técnicas e rastreabilidade">
+      <article class="panel"><div class="panel__header"><h3>Técnicas de teste utilizadas</h3><p>Distribuição dos 86 casos planejados por técnica principal.</p></div><div class="panel__body"><div class="tech-list" id="tech-list"></div></div></article>
+      <article class="panel"><div class="panel__header"><h3>Densidade de rastreabilidade</h3><p>Regras com um único caso merecem revisão periódica; concentração não equivale a qualidade.</p></div><div class="panel__body"><div class="requirement-grid"><div><span class="source-tag">Ponto único</span><div class="requirement-list" id="req-low-list"></div></div><div><span class="source-tag">Maior concentração</span><div class="requirement-list" id="req-high-list"></div></div></div></div></article>
+    </section>
+    <section aria-labelledby="insights-title">
+      <div class="section-heading"><div><h2 id="insights-title">Principais achados</h2><p>Conclusões sustentadas pelo cruzamento entre planejamento, automação e cobertura real.</p></div></div>
+      <article class="panel"><div class="insights-grid" id="insights-grid"></div></article>
+    </section>
+  </main>
+  <footer><span>Projeto Atlas — Gestão de Atendimentos</span><span>Painel derivado da especificação funcional e da execução automatizada.</span></footer>
 </div>
-
 <script>
-  const DATA = {"meta": {"branch": "main", "commit": "4bca3c9", "date": "2026-08-13"}, "summary": {"total_cases": 86, "total_tests_real": 87, "coverage_pct": 98.5, "automation_ratio": 101.2, "total_reqs": 41, "single_coverage_reqs": 8, "top_technique": "Análise de valor-limite", "top_technique_count": 30}, "risk_analysis": [{"risk": "Crítico", "total": 18, "defect_oriented": 18, "defect_oriented_pct": 100.0, "breakdown": {"Limite": 8, "Negativo": 6, "Transição": 4}}, {"risk": "Alto", "total": 14, "defect_oriented": 5, "defect_oriented_pct": 35.7, "breakdown": {"Positivo": 7, "Fluxo alternativo": 2, "Negativo": 3, "Limite": 2}}, {"risk": "Médio", "total": 39, "defect_oriented": 24, "defect_oriented_pct": 61.5, "breakdown": {"Positivo": 13, "Limite": 19, "Negativo": 5, "Contrato": 2}}, {"risk": "Baixo", "total": 15, "defect_oriented": 9, "defect_oriented_pct": 60.0, "breakdown": {"Positivo": 6, "Negativo": 8, "Limite": 1}}], "area_analysis": [{"func": "Disponibilidade", "planned": 1, "automated": 1, "delta": 0}, {"func": "Criação", "planned": 29, "automated": 29, "delta": 0}, {"func": "Prioridade", "planned": 8, "automated": 8, "delta": 0}, {"func": "Duplicidade", "planned": 8, "automated": 8, "delta": 0}, {"func": "Consulta", "planned": 3, "automated": 3, "delta": 0}, {"func": "Listagem e filtros", "planned": 12, "automated": 13, "delta": 1}, {"func": "Atualização de status", "planned": 11, "automated": 11, "delta": 0}, {"func": "Cancelamento", "planned": 5, "automated": 5, "delta": 0}, {"func": "Histórico", "planned": 4, "automated": 4, "delta": 0}, {"func": "Persistência", "planned": 3, "automated": 3, "delta": 0}, {"func": "Contrato e tratamento de erros", "planned": 2, "automated": 2, "delta": 0}], "req_low": [{"id": "RF001", "label": "Verificar disponibilidade da API", "count": 1}, {"id": "API006", "label": "Health check retorna HTTP 200", "count": 1}, {"id": "API001", "label": "Criação bem-sucedida retorna HTTP 201", "count": 1}, {"id": "VAL001", "label": "Campos obrigatórios omitidos são rejeitados pelo Pydantic", "count": 1}, {"id": "RN003", "label": "Nome do serviço deve ser normalizado (trim)", "count": 1}, {"id": "RN016", "label": "Comparação de duplicidade ignora caixa/espaços do serviço", "count": 1}, {"id": "RN020", "label": "Não é permitida transição para o mesmo status atual", "count": 1}, {"id": "RN023", "label": "Histórico é retornado em ordem cronológica", "count": 1}], "req_high": [{"id": "RF002", "label": "Criar solicitação de atendimento", "count": 46}, {"id": "RF006", "label": "Alterar status da solicitação", "count": 18}, {"id": "API003", "label": "Violação de regra de negócio retorna HTTP 422", "count": 17}, {"id": "RN010", "label": "Prioridade é calculada automaticamente", "count": 10}, {"id": "RN022", "label": "Toda criação/transição válida gera histórico", "count": 9}], "files_coverage": [{"path": "app/__init__.py", "statements": 0, "missing": 0, "covered": 0, "percent": 100.0, "missing_lines_list": []}, {"path": "app/database.py", "statements": 17, "missing": 4, "covered": 13, "percent": 76.5, "missing_lines_list": [31, 32, 33, 35]}, {"path": "app/enums.py", "statements": 11, "missing": 0, "covered": 11, "percent": 100.0, "missing_lines_list": []}, {"path": "app/exceptions.py", "statements": 13, "missing": 0, "covered": 13, "percent": 100.0, "missing_lines_list": []}, {"path": "app/main.py", "statements": 7, "missing": 0, "covered": 7, "percent": 100.0, "missing_lines_list": []}, {"path": "app/models.py", "statements": 31, "missing": 0, "covered": 31, "percent": 100.0, "missing_lines_list": []}, {"path": "app/routers/__init__.py", "statements": 0, "missing": 0, "covered": 0, "percent": 100.0, "missing_lines_list": []}, {"path": "app/routers/health.py", "statements": 5, "missing": 0, "covered": 5, "percent": 100.0, "missing_lines_list": []}, {"path": "app/routers/requests.py", "statements": 42, "missing": 0, "covered": 42, "percent": 100.0, "missing_lines_list": []}, {"path": "app/schemas.py", "statements": 35, "missing": 0, "covered": 35, "percent": 100.0, "missing_lines_list": []}, {"path": "app/services/__init__.py", "statements": 0, "missing": 0, "covered": 0, "percent": 100.0, "missing_lines_list": []}, {"path": "app/services/request_service.py", "statements": 106, "missing": 0, "covered": 106, "percent": 100.0, "missing_lines_list": []}], "technique_sorted": [{"name": "Análise de valor-limite", "count": 30}, {"name": "Teste baseado em caso de uso", "count": 11}, {"name": "Teste negativo", "count": 10}, {"name": "Combinação de condições", "count": 10}, {"name": "Transição de estados", "count": 9}, {"name": "Particionamento de equivalência", "count": 5}, {"name": "Teste de contrato de API", "count": 4}, {"name": "Error guessing fundamentado", "count": 4}, {"name": "Teste de fluxo alternativo", "count": 2}, {"name": "Tabela de decisão", "count": 1}]};
-
-  document.getElementById("meta-row").innerHTML = `
-    <span>Branch: <strong>${DATA.meta.branch}</strong></span>
-    <span>Commit: <strong>${DATA.meta.commit}</strong></span>
-    <span>Data: <strong>${DATA.meta.date}</strong></span>
-  `;
-
+  const DATA = {
+    meta: { branch: "main", commit: "369ded5", date: "2026-08-29", python_version: "3.13.2", total_time: 1.138, environment: "Local · macOS" },
+    summary: { total_cases: 86, total_tests_real: 87, passed: 87, failed: 0, skipped: 0, coverage_pct: 98.5, statements: 267, covered: 263, missing: 4, files_100pct: 11, files_total: 12, total_reqs: 41, single_coverage_reqs: 8, top_technique: "Análise de valor-limite", top_technique_count: 30 },
+    risk_analysis: [{ risk: "Crítico", total: 18, defect_oriented: 18, defect_oriented_pct: 100.0, breakdown: { Limite: 8, Negativo: 6, Transição: 4 } }, { risk: "Alto", total: 14, defect_oriented: 5, defect_oriented_pct: 35.7, breakdown: { Positivo: 7, "Fluxo alternativo": 2, Negativo: 3, Limite: 2 } }, { risk: "Médio", total: 39, defect_oriented: 24, defect_oriented_pct: 61.5, breakdown: { Positivo: 13, Limite: 19, Negativo: 5, Contrato: 2 } }, { risk: "Baixo", total: 15, defect_oriented: 9, defect_oriented_pct: 60.0, breakdown: { Positivo: 6, Negativo: 8, Limite: 1 } }],
+    area_analysis: [{ func: "Disponibilidade", planned: 1, automated: 1, delta: 0 }, { func: "Criação", planned: 29, automated: 29, delta: 0 }, { func: "Prioridade", planned: 8, automated: 8, delta: 0 }, { func: "Duplicidade", planned: 8, automated: 8, delta: 0 }, { func: "Consulta", planned: 3, automated: 3, delta: 0 }, { func: "Listagem e filtros", planned: 12, automated: 13, delta: 1 }, { func: "Atualização de status", planned: 11, automated: 11, delta: 0 }, { func: "Cancelamento", planned: 5, automated: 5, delta: 0 }, { func: "Histórico", planned: 4, automated: 4, delta: 0 }, { func: "Persistência", planned: 3, automated: 3, delta: 0 }, { func: "Contrato e tratamento de erros", planned: 2, automated: 2, delta: 0 }],
+    req_low: [{ id: "RF001", label: "Disponibilidade da API", count: 1 }, { id: "API006", label: "Health check HTTP 200", count: 1 }, { id: "API001", label: "Criação retorna HTTP 201", count: 1 }, { id: "VAL001", label: "Campos obrigatórios", count: 1 }, { id: "RN003", label: "Trim do serviço", count: 1 }, { id: "RN016", label: "Duplicidade normalizada", count: 1 }, { id: "RN020", label: "Mesmo status bloqueado", count: 1 }, { id: "RN023", label: "Histórico cronológico", count: 1 }],
+    req_high: [{ id: "RF002", label: "Criar solicitação", count: 46 }, { id: "RF006", label: "Alterar status", count: 18 }, { id: "API003", label: "Regra de negócio HTTP 422", count: 17 }, { id: "RN010", label: "Prioridade automática", count: 10 }, { id: "RN022", label: "Registro de histórico", count: 9 }],
+    files_coverage: [{ path: "app/__init__.py", statements: 0, missing: 0, covered: 0, percent: 100.0, missing_lines_list: [] }, { path: "app/database.py", statements: 17, missing: 4, covered: 13, percent: 76.5, missing_lines_list: [31, 32, 33, 35] }, { path: "app/enums.py", statements: 11, missing: 0, covered: 11, percent: 100.0, missing_lines_list: [] }, { path: "app/exceptions.py", statements: 13, missing: 0, covered: 13, percent: 100.0, missing_lines_list: [] }, { path: "app/main.py", statements: 7, missing: 0, covered: 7, percent: 100.0, missing_lines_list: [] }, { path: "app/models.py", statements: 31, missing: 0, covered: 31, percent: 100.0, missing_lines_list: [] }, { path: "app/routers/__init__.py", statements: 0, missing: 0, covered: 0, percent: 100.0, missing_lines_list: [] }, { path: "app/routers/health.py", statements: 5, missing: 0, covered: 5, percent: 100.0, missing_lines_list: [] }, { path: "app/routers/requests.py", statements: 42, missing: 0, covered: 42, percent: 100.0, missing_lines_list: [] }, { path: "app/schemas.py", statements: 35, missing: 0, covered: 35, percent: 100.0, missing_lines_list: [] }, { path: "app/services/__init__.py", statements: 0, missing: 0, covered: 0, percent: 100.0, missing_lines_list: [] }, { path: "app/services/request_service.py", statements: 106, missing: 0, covered: 106, percent: 100.0, missing_lines_list: [] }],
+    technique_sorted: [{ name: "Análise de valor-limite", count: 30 }, { name: "Teste baseado em caso de uso", count: 11 }, { name: "Teste negativo", count: 10 }, { name: "Combinação de condições", count: 10 }, { name: "Transição de estados", count: 9 }, { name: "Particionamento de equivalência", count: 5 }, { name: "Teste de contrato de API", count: 4 }, { name: "Error guessing fundamentado", count: 4 }, { name: "Teste de fluxo alternativo", count: 2 }, { name: "Tabela de decisão", count: 1 }]
+  };
+  const formatPct = value => `${value.toLocaleString("pt-BR", { minimumFractionDigits: value % 1 ? 1 : 0, maximumFractionDigits: 1 })}%`;
   const s = DATA.summary;
-  document.getElementById("cards").innerHTML = [
-    [s.total_cases, "Casos planejados"],
-    [s.total_tests_real, "Testes automatizados reais"],
-    [s.coverage_pct + "%", "Cobertura real de código"],
-    [s.automation_ratio + "%", "Automação do planejado"],
-    [s.total_reqs, "Requisitos/regras rastreados"],
-    [s.single_coverage_reqs, "Requisitos com 1 único caso"],
-    [s.top_technique_count, "Casos com técnica mais usada"],
-  ].map(([n, l]) => `<div class="card"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
-
-  document.getElementById("risk-tbody").innerHTML = DATA.risk_analysis.map(r => {
-    const bd = Object.entries(r.breakdown).map(([k, v]) => `${k}: ${v}`).join(", ");
-    return `<tr>
-      <td><span class="chip ${r.risk}">${r.risk}</span></td>
-      <td class="num">${r.total}</td>
-      <td class="num">${r.defect_oriented}</td>
-      <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill ${r.defect_oriented_pct === 100 ? 'good' : ''}" style="width:${r.defect_oriented_pct}%"></div></div><span>${r.defect_oriented_pct}%</span></div></td>
-      <td>${bd}</td>
-    </tr>`;
-  }).join("");
-
-  const critico = DATA.risk_analysis.find(r => r.risk === "Crítico");
-  const alto = DATA.risk_analysis.find(r => r.risk === "Alto");
-  document.getElementById("risk-finding").textContent =
-    `Risco Crítico: ${critico.defect_oriented_pct}% dos casos voltados a defeito (nenhum é só caminho feliz). ` +
-    `Risco Alto: apenas ${alto.defect_oriented_pct}% — explicado por Histórico/Persistência serem áreas de confirmação de estado, não de rejeição de entrada (ver documento completo).`;
-
-  document.getElementById("area-tbody").innerHTML = DATA.area_analysis.map(a => `
-    <tr>
-      <td>${a.func}</td>
-      <td class="num">${a.planned}</td>
-      <td class="num">${a.automated}</td>
-      <td class="num">${a.delta > 0 ? "+" + a.delta : a.delta}</td>
-    </tr>
-  `).join("");
-
-  document.getElementById("req-low-tbody").innerHTML = DATA.req_low.map(r => `
-    <tr><td><code>${r.id}</code></td><td>${r.label}</td><td class="num">${r.count}</td></tr>
-  `).join("");
-  document.getElementById("req-high-tbody").innerHTML = DATA.req_high.map(r => `
-    <tr><td><code>${r.id}</code></td><td>${r.label}</td><td class="num">${r.count}</td></tr>
-  `).join("");
-
-  document.getElementById("files-tbody").innerHTML = DATA.files_coverage.map(f => `
-    <tr>
-      <td><code>${f.path}</code></td>
-      <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill ${f.percent < 100 ? 'warn' : 'good'}" style="width:${f.percent}%"></div></div><span>${f.percent}%</span></div></td>
-    </tr>
-  `).join("");
-
-  const maxTech = Math.max(...DATA.technique_sorted.map(t => t.count), 1);
-  document.getElementById("tech-tbody").innerHTML = DATA.technique_sorted.map(t => `
-    <tr>
-      <td style="width:220px">${t.name}</td>
-      <td><div class="bar-cell"><div class="bar-track" style="width:100%"><div class="bar-fill" style="width:${(t.count/maxTech*100).toFixed(0)}%"></div></div><span>${t.count}</span></div></td>
-    </tr>
-  `).join("");
+  document.getElementById("meta-strip").innerHTML = [["Branch", DATA.meta.branch], ["Commit da execução", DATA.meta.commit], ["Data da execução", new Date(`${DATA.meta.date}T12:00:00`).toLocaleDateString("pt-BR")], ["Ambiente", `${DATA.meta.environment} · Python ${DATA.meta.python_version}`], ["Tempo da suíte", `${DATA.meta.total_time.toLocaleString("pt-BR", { minimumFractionDigits: 3 })} s`]].map(([label, value]) => `<div class="meta-item"><span>${label}</span><strong title="${value}">${value}</strong></div>`).join("");
+  document.getElementById("pass-ratio").textContent = `${s.passed}/${s.total_tests_real}`;
+  document.getElementById("failed-count").textContent = s.failed;
+  document.getElementById("skipped-count").textContent = s.skipped;
+  document.getElementById("coverage-kpi").textContent = formatPct(s.coverage_pct);
+  document.getElementById("missing-kpi").textContent = `${s.missing} linhas`;
+  const plannedAutomated = DATA.area_analysis.reduce((sum, area) => sum + Math.min(area.planned, area.automated), 0);
+  document.getElementById("execution-flow").innerHTML = [["Casos planejados", s.total_cases, "Especificação funcional"], ["Casos automatizados", plannedAutomated, "100% do planejado"], ["Testes executados", s.total_tests_real, "86 casos + 1 regressão"], ["Testes aprovados", s.passed, "Nenhuma falha", "flow-step--success"]].map(([label, value, note, cls = ""]) => `<article class="flow-step ${cls}"><span class="flow-step__label">${label}</span><strong class="flow-step__value">${value}</strong><span class="flow-step__note">${note}</span></article>`).join("");
+  const riskClass = { "Crítico": "critical", "Alto": "high", "Médio": "medium", "Baixo": "low" };
+  document.getElementById("risk-list").innerHTML = DATA.risk_analysis.map(item => { const detail = Object.entries(item.breakdown).map(([name, count]) => `${name}: ${count}`).join(" · "); return `<div class="bar-row"><div class="bar-label"><strong>${item.risk}</strong><span>${item.defect_oriented} de ${item.total} casos</span></div><div class="bar-track" title="${detail}"><div class="bar-fill bar-fill--${riskClass[item.risk]}" style="width:${item.defect_oriented_pct}%"></div></div><span class="bar-value">${formatPct(item.defect_oriented_pct)}</span></div>`; }).join("");
+  const sortedFiles = [...DATA.files_coverage].sort((a, b) => b.missing - a.missing || a.path.localeCompare(b.path));
+  document.getElementById("files-tbody").innerHTML = sortedFiles.map(file => { const attention = file.missing > 0; const status = attention ? "Atenção" : "Completo"; return `<tr><td><code>${file.path}</code></td><td class="numeric">${file.statements}</td><td class="numeric">${file.covered}</td><td class="numeric">${file.missing}</td><td><div class="mini-bar"><div class="mini-bar__top"><span>${formatPct(file.percent)}</span><span>${file.missing_lines_list.length ? `linhas ${file.missing_lines_list.join(", ")}` : "sem lacunas"}</span></div><div class="bar-track"><div class="bar-fill ${attention ? "bar-fill--high" : "bar-fill--low"}" style="width:${file.percent}%"></div></div></div></td><td><span class="status-badge status-badge--${attention ? "attention" : "ok"}">${status}</span></td></tr>`; }).join("");
+  const maxTechnique = Math.max(...DATA.technique_sorted.map(item => item.count));
+  document.getElementById("tech-list").innerHTML = DATA.technique_sorted.map(item => `<div class="bar-row"><div class="bar-label"><strong>${item.name}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${(item.count / maxTechnique * 100).toFixed(1)}%"></div></div><span class="bar-value">${item.count}</span></div>`).join("");
+  const renderRequirements = (items, id) => { document.getElementById(id).innerHTML = items.map(item => `<div class="requirement-item"><code>${item.id}</code><span>${item.label}</span><strong>${item.count}</strong></div>`).join(""); };
+  renderRequirements(DATA.req_low, "req-low-list"); renderRequirements(DATA.req_high, "req-high-list");
+  const criticalRisk = DATA.risk_analysis.find(item => item.risk === "Crítico");
+  document.getElementById("insights-grid").innerHTML = [["01", "Execução sem falhas", `${s.passed} de ${s.total_tests_real} testes foram aprovados; não houve falhas nem itens ignorados.`], ["02", "Planejamento integralmente automatizado", `Os ${s.total_cases} casos planejados possuem teste automatizado correspondente, com uma regressão adicional em Listagem e filtros.`], ["03", "Risco crítico orientado a defeito", `${formatPct(criticalRisk.defect_oriented_pct)} dos ${criticalRisk.total} casos de risco crítico são negativos, de limite ou de transição.`], ["04", "Lacuna de cobertura localizada", `${s.missing} linhas permanecem sem cobertura, todas em app/database.py; regras de negócio, rotas e schemas estão em 100%.`, "insight--attention"]].map(([index, title, copy, cls = ""]) => `<div class="insight ${cls}"><span class="insight__index">${index}</span><div><h4>${title}</h4><p>${copy}</p></div></div>`).join("");
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@ Esta análise cruza dois conjuntos de dados já publicados neste repositório: o
 
 ## 1. Fontes de dados e metodologia
 
-- Branch analisada: `main` · Commit: `4bca3c9` · Data: 2026-08-13
+- Branch analisada: `main` · Commit da execução: `369ded5` · Data: 2026-08-29
 - 86 casos de teste planejados, com metadados de funcionalidade, prioridade, tipo, técnica, requisitos cobertos e nível de risco.
 - 87 testes automatizados executados de fato (87 aprovados), com 98,5% de cobertura de linhas em `app/`.
 - Os dados não foram recoletados manualmente: foram extraídos programaticamente dos arrays JavaScript já embutidos nos dois painéis HTML publicados, garantindo que esta análise não diverge dos números já publicados.
@@ -116,7 +116,7 @@ Todo o código de regras de negócio, rotas e schemas está em 100% de cobertura
 
 ## 7. Conclusões e recomendações
 
-1. **Automação = 100% do planejado** (87 testes reais para 86 casos especificados, 101,2%): não há lacuna entre o que foi especificado e o que foi de fato automatizado.
+1. **100% dos 86 casos planejados foram automatizados**; a suíte possui 87 testes no total porque inclui uma regressão adicional em Listagem e filtros. Não há lacuna entre especificação e automação.
 2. **O risco crítico está corretamente blindado** por testes voltados a defeito (100%); a aparente exceção no risco Alto é explicada pela natureza das áreas envolvidas (verificação de estado), não por um problema de projeto de testes.
 3. **Recomendação**: os 8 requisitos com um único caso associado (seção 4) são candidatos a revisão periódica — não necessariamente para adicionar mais testes, mas para confirmar que continuam refletindo a regra real conforme o código evolui, já que não há um segundo caso para detectar uma regressão silenciosa.
 4. **Recomendação**: a cobertura de código real já está no teto (100% em toda regra de negócio); esforço adicional de teste teria mais retorno investido em variar a **técnica** (ex.: mais tabelas de decisão para as combinações de duplicidade) do que em aumentar a quantidade de casos.

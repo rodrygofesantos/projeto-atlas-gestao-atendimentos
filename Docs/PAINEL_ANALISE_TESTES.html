@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Painel de planejamento e rastreabilidade dos casos de teste do Projeto Atlas." />
 <title>Projeto Atlas — Painel de Análise dos Casos de Teste</title>
 <style>
   :root {
@@ -143,125 +145,208 @@
   footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 40px; }
   .count-note { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 </style>
+<style id="atlas-redesign">
+  :root:not(#atlas-theme-lock) {
+    --bg: #f5f7fa; --panel: #ffffff; --text: #17202a; --muted: #667085;
+    --border: #dfe5ec; --accent: #2f80c9; --accent-soft: #eaf5fc;
+    --crit: #d9534f; --alta: #e8a317; --media: #2f80c9; --baixa: #3f8f6b; --chip-bg: #edf1f5;
+    --blue-700: #163a5f; --blue-600: #226aa8; --blue-300: #56b4e9;
+    --green-700: #2f7657; --green-100: #e8f5ee;
+    --yellow-700: #a66e00; --yellow-100: #fff5d6; --red-100: #fdecec;
+    --line-strong: #c9d3df; --shadow: 0 10px 30px rgba(22,58,95,.07);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid rgba(47,128,201,.38); outline-offset: 3px; }
+  .wrap { max-width: 1280px; padding: 24px 20px 48px; }
+  .top { overflow: hidden; padding: 0; color: #fff; background: var(--blue-700); border: 0; border-radius: 20px; box-shadow: var(--shadow); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 28px; border-bottom: 1px solid rgba(255,255,255,.16); }
+  .brand { display: inline-flex; align-items: center; gap: 11px; font-size: .84rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+  .brand-mark { display: grid; width: 28px; height: 28px; place-items: center; color: var(--blue-700); background: #fff; border-radius: 8px 8px 8px 2px; font-weight: 850; }
+  .panel-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .panel-nav a { padding: 7px 10px; color: rgba(255,255,255,.76); border-radius: 8px; font-size: .78rem; font-weight: 650; text-decoration: none; transition: 160ms ease; }
+  .panel-nav a:hover, .panel-nav a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.13); }
+  .hero { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 32px; align-items: end; padding: 40px 38px 31px; }
+  .eyebrow { margin: 0 0 8px; color: var(--blue-300); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .top h1 { max-width: 780px; margin: 0; font-size: clamp(2rem,4vw,2.65rem); line-height: 1.12; letter-spacing: -.035em; }
+  .top p.subtitle { max-width: 710px; margin: 13px 0 0; color: rgba(255,255,255,.78); font-size: .95rem; }
+  .plan-status { padding: 13px 16px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; }
+  .plan-status span { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.7); font-size: .68rem; font-weight: 750; text-transform: uppercase; }
+  .plan-status span::before { width: 8px; height: 8px; background: #70d39f; border-radius: 50%; content: ""; box-shadow: 0 0 0 4px rgba(112,211,159,.14); }
+  .plan-status strong { font-size: 1rem; }
+  .meta-strip { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); color: var(--text); background: #fff; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 16px 16px; }
+  .meta-item { min-width: 0; padding: 14px 18px; border-right: 1px solid var(--border); }
+  .meta-item:last-child { border-right: 0; }
+  .meta-item span { display: block; color: var(--muted); font-size: .68rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+  .meta-item strong { display: block; overflow: hidden; margin-top: 2px; font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
+  .disclaimer { margin: 14px 0 0; padding: 12px 14px; color: var(--blue-700); background: var(--accent-soft); border: 0; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: .79rem; font-weight: 600; }
+  main { padding-top: 34px; }
+  section { margin-bottom: 34px; }
+  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 15px; }
+  .section-heading h2 { margin: 0; font-size: clamp(1.25rem,2vw,1.5rem); letter-spacing: -.02em; }
+  .section-heading p { max-width: 650px; margin: 4px 0 0; color: var(--muted); font-size: .86rem; }
+  .tag { flex: 0 0 auto; padding: 6px 9px; color: var(--blue-700); background: var(--accent-soft); border-radius: 6px; font-size: .7rem; font-weight: 750; }
+  .cards { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(360px,.7fr); gap: 16px; }
+  .overview-primary { min-height: 230px; padding: 27px 28px; color: #fff; background: var(--blue-600); border-radius: 16px; box-shadow: var(--shadow); }
+  .overview-primary .eyebrow { color: #bde4f8; }
+  .overview-primary h3 { margin: 0; font-size: 1.5rem; }
+  .overview-primary p { max-width: 560px; margin: 8px 0 22px; color: rgba(255,255,255,.76); font-size: .84rem; }
+  .overview-value { display: flex; align-items: baseline; gap: 10px; }
+  .overview-value strong { font-size: clamp(3rem,7vw,4.7rem); line-height: .9; letter-spacing: -.055em; }
+  .overview-value span { color: rgba(255,255,255,.72); font-size: .78rem; }
+  .overview-facts { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; overflow: hidden; margin-top: 23px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.18); border-radius: 9px; }
+  .overview-facts div { padding: 10px 12px; background: rgba(15,53,87,.3); }
+  .overview-facts strong { display: block; font-size: 1.1rem; }
+  .overview-facts span { color: rgba(255,255,255,.66); font-size: .68rem; }
+  .overview-secondary { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+  .metric { position: relative; overflow: hidden; padding: 17px 17px 15px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+  .metric::after { position: absolute; inset: auto 0 0; height: 3px; background: var(--accent); content: ""; }
+  .metric--critical::after { background: var(--crit); }
+  .metric--high::after { background: var(--alta); }
+  .metric--success::after { background: var(--baixa); }
+  .metric strong { display: block; font-size: 1.55rem; letter-spacing: -.035em; }
+  .metric span { color: var(--muted); font-size: .72rem; }
+  .panel { padding: 0; border-radius: 16px; box-shadow: var(--shadow); }
+  .panel-header { padding: 21px 24px 0; }
+  .panel-header h2, .panel-header h3 { margin: 0; font-size: 1.03rem; }
+  .panel-header p { margin: 5px 0 0; color: var(--muted); font-size: .78rem; }
+  .panel-body { padding: 19px 24px 24px; }
+  .grid-2 { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .bars { gap: 13px; }
+  .bar-row { grid-template-columns: minmax(145px,.9fr) minmax(140px,1.4fr) 36px; gap: 11px; font-size: .76rem; }
+  .bar-row > span:first-child { overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { height: 9px; background: #edf1f5; border-radius: 999px; }
+  .bar-fill { background: var(--accent); border-radius: inherit; transform-origin: left; animation: reveal 620ms ease-out both; }
+  .bar-fill--critical { background: var(--crit); }
+  .bar-fill--high { background: var(--alta); }
+  .bar-fill--medium { background: var(--accent); }
+  .bar-fill--low { background: var(--baixa); }
+  .bar-val { font-variant-numeric: tabular-nums; }
+  @keyframes reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .analytics-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(340px,.85fr); gap: 16px; }
+  .count-note { color: var(--muted); font-size: .75rem; }
+  .table-scroll { max-height: 540px; border-color: var(--border); border-radius: 10px; }
+  table { font-size: .78rem; }
+  th, td { padding: 10px 11px; border-color: var(--border); }
+  th { z-index: 1; color: #475467; background: #f8fafc; font-size: .67rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+  tbody tr:hover { background: var(--accent-soft); }
+  .risk-cell { display: inline-block; min-width: 80px; padding: 5px 8px; border-radius: 5px; font-weight: 750; }
+  .risk-crit { color: #a73b38; background: var(--red-100); }
+  .risk-alta { color: var(--yellow-700); background: var(--yellow-100); }
+  .risk-media { color: var(--blue-700); background: var(--accent-soft); }
+  .risk-baixa { color: var(--green-700); background: var(--green-100); }
+  .qual-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px; background: var(--border); }
+  .qual-block { padding: 22px 23px; background: var(--panel); }
+  .qual-block h3 { margin: 0 0 9px; font-size: .89rem; }
+  .qual-list { margin: 0 0 20px; padding-left: 18px; color: #475467; font-size: .78rem; }
+  .qual-list:last-child { margin-bottom: 0; }
+  .qual-list li { margin-bottom: 8px; }
+  .qual-list li::marker { color: var(--accent); font-weight: 800; }
+  .controls { gap: 9px; }
+  .controls select, .controls input { min-height: 40px; color: var(--text); background: #fff; border-color: #c9d3df; border-radius: 8px; }
+  .controls input[type="search"] { min-width: 240px; }
+  .chip { padding: 4px 7px; background: var(--chip-bg); border-radius: 5px; font-size: .67rem; font-weight: 800; white-space: nowrap; }
+  .chip.Crítico, .chip.Crítica { color: #a73b38; background: var(--red-100); }
+  .chip.Alto, .chip.Alta { color: var(--yellow-700); background: var(--yellow-100); }
+  .chip.Médio, .chip.Média { color: var(--blue-700); background: var(--accent-soft); }
+  .chip.Baixo, .chip.Baixa { color: var(--green-700); background: var(--green-100); }
+  .badge-ready { display: inline-block; padding: 4px 7px; color: var(--green-700); background: var(--green-100); border-radius: 5px; font-size: .67rem; font-weight: 800; white-space: nowrap; }
+  code { color: var(--blue-700); font-family: "SFMono-Regular",Consolas,monospace; font-size: .73rem; }
+  footer { display: flex; justify-content: space-between; gap: 24px; margin-top: 12px; padding: 22px 4px 0; color: var(--muted); border-top: 1px solid var(--line-strong); font-size: .74rem; text-align: left; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  @media (max-width: 950px) {
+    .hero, .cards, .analytics-grid { grid-template-columns: 1fr; }
+    .plan-status { width: fit-content; }
+    .meta-strip { grid-template-columns: repeat(2,1fr); }
+    .meta-item:nth-child(2) { border-right: 0; }
+    .meta-item:nth-child(n+3) { border-top: 1px solid var(--border); }
+  }
+  @media (max-width: 720px) {
+    .wrap { padding: 12px 12px 42px; }
+    .topbar { align-items: flex-start; padding: 16px 18px; }
+    .hero { padding: 29px 22px 25px; }
+    .grid-2, .qual-columns { grid-template-columns: 1fr; }
+    .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  }
+  @media (max-width: 520px) {
+    .topbar { display: block; }
+    .panel-nav { margin-top: 14px; }
+    .panel-nav a { padding-left: 0; padding-right: 12px; }
+    .panel-nav a:hover, .panel-nav a[aria-current="page"] { background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+    .meta-strip, .overview-secondary, .overview-facts { grid-template-columns: 1fr; }
+    .meta-item, .meta-item:nth-child(2) { border-right: 0; border-top: 1px solid var(--border); }
+    .meta-item:first-child { border-top: 0; }
+    .panel-body { padding: 17px 18px 20px; }
+    .panel-header { padding: 19px 18px 0; }
+    .bar-row { grid-template-columns: minmax(110px,1fr) minmax(100px,1fr) 32px; gap: 8px; }
+    footer { flex-direction: column; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *,*::before,*::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  @media print { body { background: #fff; } .wrap { max-width: none; padding: 0; } .top,.panel,.overview-primary { box-shadow: none; break-inside: avoid; } .panel-nav,.controls { display: none; } }
+</style>
 </head>
 <body>
 <div class="wrap">
-
-  <header class="top">
-    <h1>Projeto Atlas — Painel de Análise dos Casos de Teste</h1>
-    <p class="subtitle">Planejamento e especificação de testes funcionais — não representa execução de testes.</p>
-    <div class="meta-row">
-      <span>Branch: <strong>main</strong></span>
-      <span>Commit: <strong>9e32c5e</strong></span>
-      <span>Data da análise: <strong>2026-08-13</strong></span>
-      <span>Fonte: <strong>Docs/CASOS_DE_TESTE_FUNCIONAIS.md</strong></span>
+  <header>
+    <div class="top">
+      <div class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">A</span> Projeto Atlas</div>
+        <nav class="panel-nav" aria-label="Painéis de qualidade"><a href="PAINEL_ANALISE_DADOS_QUALIDADE.html">Visão integrada</a><a href="PAINEL_COBERTURA_TESTES.html">Execução e cobertura</a><a href="PAINEL_ANALISE_TESTES.html" aria-current="page">Planejamento</a></nav>
+      </div>
+      <div class="hero">
+        <div><p class="eyebrow">Estratégia de testes</p><h1>Planejamento e Rastreabilidade Funcional</h1><p class="subtitle">Estrutura dos casos especificados, cobertura de requisitos, perfil de risco e técnicas empregadas no Projeto Atlas.</p></div>
+        <div class="plan-status"><span>Situação do plano</span><strong>Pronto para execução</strong></div>
+      </div>
     </div>
-    <div class="disclaimer">Este painel não representa execução de testes nem cobertura de código. Os indicadores refletem a cobertura planejada da especificação funcional.</div>
+    <div class="meta-strip" aria-label="Metadados do planejamento"><div class="meta-item"><span>Branch</span><strong>main</strong></div><div class="meta-item"><span>Commit de referência</span><strong>369ded5</strong></div><div class="meta-item"><span>Data da análise</span><strong>29/08/2026</strong></div><div class="meta-item"><span>Fonte</span><strong title="Docs/CASOS_DE_TESTE_FUNCIONAIS.md">CASOS_DE_TESTE_FUNCIONAIS.md</strong></div></div>
+    <div class="disclaimer"><strong>Escopo:</strong> este painel descreve cobertura planejada da especificação funcional. Resultados de execução e cobertura de código estão no painel “Execução e cobertura”.</div>
   </header>
-
-  <section>
-    <h2>Indicadores principais</h2>
-    <div class="cards" id="cards"></div>
-  </section>
-
-  <section class="grid-2">
-    <div class="panel">
-      <h2>Distribuição por prioridade</h2>
-      <div class="bars" id="bars-priority"></div>
-    </div>
-    <div class="panel">
-      <h2>Distribuição por tipo de teste</h2>
-      <div class="bars" id="bars-type"></div>
-    </div>
-    <div class="panel">
-      <h2>Distribuição por funcionalidade</h2>
-      <div class="bars" id="bars-func"></div>
-    </div>
-    <div class="panel">
-      <h2>Distribuição por técnica de teste</h2>
-      <div class="bars" id="bars-technique"></div>
-    </div>
-    <div class="panel">
-      <h2>Distribuição por nível de risco</h2>
-      <div class="bars" id="bars-risk"></div>
-    </div>
-    <div class="panel">
-      <h2>Requisitos/regras com maior concentração de casos</h2>
-      <div class="bars" id="bars-req"></div>
-      <p class="count-note">Top 10 identificadores com mais casos de teste associados.</p>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Matriz de risco</h2>
-    <p class="count-note">Relaciona impacto × probabilidade por funcionalidade, com base nas evidências do repositório. Não representa defeitos confirmados.</p>
-    <div class="table-scroll">
-      <table class="risk-matrix" id="risk-matrix-table"></table>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Análise qualitativa</h2>
-    <div class="grid-2">
-      <div>
-        <h3>Regras de negócio mais críticas</h3>
-        <ul class="qual-list">
-          <li>Cálculo automático de prioridade (RN010–RN014): determina o tratamento prestado ao cidadão; erros de fronteira alteram diretamente a fila de atendimento.</li>
-          <li>Duplicidade de solicitação ativa (RN015–RN017): previne retrabalho e inconsistência de atendimento para o mesmo cidadão e serviço.</li>
-          <li>Transições de status (RN018–RN021): garantem que o fluxo de atendimento não retroceda nem pule etapas, e que cancelamentos sejam justificados.</li>
-        </ul>
-        <h3>Principais fluxos cobertos</h3>
-        <ul class="qual-list">
-          <li>Criação com validação completa de entrada e normalização de dados.</li>
-          <li>Ciclo de vida completo de uma solicitação: OPEN → IN_ANALYSIS → RESOLVED/CANCELED.</li>
-          <li>Consulta, listagem, filtros combinados e ordenação por prioridade/prazo/criação.</li>
-          <li>Geração e consulta de histórico imutável via endpoints públicos.</li>
-        </ul>
+  <main>
+    <section aria-labelledby="overview-title">
+      <div class="section-heading"><div><h2 id="overview-title">Visão geral do plano</h2><p>O conjunto cobre todas as 41 regras e requisitos identificados, sem itens bloqueados por definição.</p></div><span class="tag">86 casos especificados</span></div>
+      <div class="cards" id="cards"></div>
+    </section>
+    <section aria-labelledby="profile-title">
+      <div class="section-heading"><div><h2 id="profile-title">Perfil dos casos</h2><p>Distribuições que explicam onde o esforço de especificação foi concentrado.</p></div></div>
+      <div class="grid-2">
+        <article class="panel"><div class="panel-header"><h3>Prioridade</h3><p>Casos classificados pela urgência de execução.</p></div><div class="panel-body"><div class="bars" id="bars-priority"></div></div></article>
+        <article class="panel"><div class="panel-header"><h3>Tipo de teste</h3><p>Equilíbrio entre confirmação, rejeição, fronteira e transição.</p></div><div class="panel-body"><div class="bars" id="bars-type"></div></div></article>
+        <article class="panel"><div class="panel-header"><h3>Funcionalidade</h3><p>Quantidade de casos em cada área do sistema.</p></div><div class="panel-body"><div class="bars" id="bars-func"></div></div></article>
+        <article class="panel"><div class="panel-header"><h3>Técnica de teste</h3><p>Abordagem principal registrada em cada caso.</p></div><div class="panel-body"><div class="bars" id="bars-technique"></div></div></article>
       </div>
-      <div>
-        <h3>Pontos de atenção e riscos identificados</h3>
-        <ul class="qual-list">
-          <li>Risco identificado: verificação de duplicidade por leitura-depois-escrita, sem restrição de unicidade no banco, pode permitir duplicidade sob concorrência.</li>
-          <li>Possível inconsistência: colunas de data declaradas com fuso horário (UTC), mas a resposta observada não expõe offset explícito.</li>
-          <li>Risco identificado: filtro de listagem por nome de serviço (`ilike`) pode não normalizar acentuação da mesma forma que a verificação de duplicidade em Python.</li>
-          <li>Requisito não definido: não há edição de campos além do status após a criação da solicitação.</li>
-        </ul>
-        <h3>Ordem sugerida de execução por risco</h3>
-        <ol class="qual-list">
-          <li>Cálculo de prioridade e transições de status (risco crítico).</li>
-          <li>Duplicidade de solicitação ativa (risco crítico).</li>
-          <li>Cancelamento, histórico e persistência (risco alto).</li>
-          <li>Criação, listagem/filtros e consulta (risco médio).</li>
-          <li>Disponibilidade e contrato de erros (risco baixo).</li>
-        </ol>
+    </section>
+    <section class="analytics-grid" aria-label="Risco e concentração de requisitos">
+      <article class="panel"><div class="panel-header"><h3>Matriz de risco por funcionalidade</h3><p>Classificação predominante baseada nas evidências do repositório; não representa defeitos confirmados.</p></div><div class="panel-body"><div class="table-scroll"><table class="risk-matrix" id="risk-matrix-table"></table></div></div></article>
+      <div class="grid-2" style="grid-template-columns:1fr">
+        <article class="panel"><div class="panel-header"><h3>Nível de risco dos casos</h3><p>Distribuição das classificações analíticas.</p></div><div class="panel-body"><div class="bars" id="bars-risk"></div></div></article>
+        <article class="panel"><div class="panel-header"><h3>Concentração por requisito</h3><p>Top 10 identificadores com mais casos associados.</p></div><div class="panel-body"><div class="bars" id="bars-req"></div></div></article>
       </div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Rastreabilidade navegável</h2>
-    <div class="controls">
-      <input type="search" id="f-search" placeholder="Buscar por id ou título..." />
-      <select id="f-func"><option value="">Funcionalidade (todas)</option></select>
-      <select id="f-priority"><option value="">Prioridade (todas)</option></select>
-      <select id="f-type"><option value="">Tipo (todos)</option></select>
-      <select id="f-status"><option value="">Status (todos)</option></select>
-    </div>
-    <div class="table-scroll">
-      <table id="cases-table">
-        <thead>
-          <tr>
-            <th>Caso</th><th>Título</th><th>Funcionalidade</th><th>Prioridade</th>
-            <th>Tipo</th><th>Técnica</th><th>Requisitos</th><th>Status</th><th>Risco</th>
-          </tr>
-        </thead>
-        <tbody id="cases-tbody"></tbody>
-      </table>
-    </div>
-    <p class="count-note" id="table-count"></p>
-  </section>
-
-  <footer>Painel gerado a partir de 86 casos especificados em Docs/CASOS_DE_TESTE_FUNCIONAIS.md · Projeto Atlas</footer>
+    </section>
+    <section aria-labelledby="findings-title">
+      <div class="section-heading"><div><h2 id="findings-title">Leitura qualitativa</h2><p>Riscos e prioridades de execução sustentados pela análise do código e dos casos.</p></div></div>
+      <article class="panel"><div class="qual-columns">
+        <div class="qual-block"><h3>Regras de negócio mais críticas</h3><ul class="qual-list"><li>Cálculo automático de prioridade (RN010–RN014): erros de fronteira alteram a ordem de atendimento.</li><li>Duplicidade ativa (RN015–RN017): falhas permitem retrabalho e inconsistência.</li><li>Transições de status (RN018–RN021): protegem o ciclo de vida e justificativas de cancelamento.</li></ul><h3>Fluxos cobertos</h3><ul class="qual-list"><li>Criação, validação e normalização de dados.</li><li>Ciclo OPEN → IN_ANALYSIS → RESOLVED/CANCELED.</li><li>Consulta, filtros, ordenação, histórico e persistência.</li></ul></div>
+        <div class="qual-block"><h3>Pontos de atenção</h3><ul class="qual-list"><li>Verificação de duplicidade por leitura seguida de escrita, sem restrição equivalente no banco, mantém risco teórico sob concorrência.</li><li>Timestamps UTC podem ser retornados sem offset explícito pelo SQLite.</li><li><code>ilike</code> no SQLite não garante case-folding de caracteres acentuados.</li><li>Não há paginação nem edição de campos além do status no escopo atual.</li></ul><h3>Ordem sugerida por risco</h3><ol class="qual-list"><li>Prioridade, transições e duplicidade.</li><li>Cancelamento, histórico e persistência.</li><li>Criação, listagem, filtros e consulta.</li><li>Disponibilidade e contratos de erro.</li></ol></div>
+      </div></article>
+    </section>
+    <section aria-labelledby="trace-title">
+      <div class="section-heading"><div><h2 id="trace-title">Rastreabilidade navegável</h2><p>Explore os 86 casos sem perder a associação a técnica, requisito, prioridade e risco.</p></div><span class="tag">41 regras cobertas</span></div>
+      <article class="panel"><div class="panel-body">
+        <div class="controls">
+          <label class="sr-only" for="f-search">Buscar casos</label><input type="search" id="f-search" placeholder="Buscar por ID ou título..." />
+          <label class="sr-only" for="f-func">Filtrar por funcionalidade</label><select id="f-func" aria-label="Filtrar por funcionalidade"><option value="">Funcionalidade (todas)</option></select>
+          <label class="sr-only" for="f-priority">Filtrar por prioridade</label><select id="f-priority" aria-label="Filtrar por prioridade"><option value="">Prioridade (todas)</option></select>
+          <label class="sr-only" for="f-type">Filtrar por tipo</label><select id="f-type" aria-label="Filtrar por tipo"><option value="">Tipo (todos)</option></select>
+          <label class="sr-only" for="f-status">Filtrar por status</label><select id="f-status" aria-label="Filtrar por status"><option value="">Status (todos)</option></select>
+        </div>
+        <div class="table-scroll"><table id="cases-table"><thead><tr><th>Caso</th><th>Título</th><th>Funcionalidade</th><th>Prioridade</th><th>Tipo</th><th>Técnica</th><th>Requisitos</th><th>Status</th><th>Risco</th></tr></thead><tbody id="cases-tbody"></tbody></table></div>
+        <p class="count-note" id="table-count" aria-live="polite"></p>
+      </div></article>
+    </section>
+  </main>
+  <footer><span>Projeto Atlas — Gestão de Atendimentos</span><span>Painel derivado de 86 casos especificados em CASOS_DE_TESTE_FUNCIONAIS.md.</span></footer>
 </div>
 
 <script>
@@ -297,19 +382,27 @@
     const blocked = CASES.filter(c => c.status !== "Pronto para execução").length;
     const funcs = new Set(CASES.map(c => c.func)).size;
 
-    const cards = [
-      [total, "Total de casos especificados"],
-      [critical, "Casos de prioridade crítica"],
-      [high, "Casos de prioridade alta"],
-      [negative, "Casos negativos"],
-      [boundary, "Casos de limite (fronteira)"],
-      [reqSet.size, "Requisitos/regras cobertos"],
-      [blocked, "Itens bloqueados por definição"],
-      [funcs, "Funcionalidades cobertas"],
+    const metrics = [
+      [critical, "Prioridade crítica", "metric--critical"],
+      [high, "Prioridade alta", "metric--high"],
+      [negative, "Casos negativos", ""],
+      [boundary, "Casos de fronteira", ""],
+      [blocked, "Itens bloqueados", "metric--success"],
+      ["100%", "Regras rastreadas", "metric--success"],
     ];
-    document.getElementById("cards").innerHTML = cards.map(([n, l]) =>
-      `<div class="card"><div class="num">${n}</div><div class="lbl">${l}</div></div>`
-    ).join("");
+    document.getElementById("cards").innerHTML = `
+      <article class="overview-primary">
+        <p class="eyebrow">Cobertura planejada</p>
+        <h3>Especificação funcional completa</h3>
+        <p>Todos os requisitos e regras identificados possuem ao menos um caso associado, sem bloqueios por ausência de definição.</p>
+        <div class="overview-value"><strong>${total}</strong><span>casos de teste</span></div>
+        <div class="overview-facts">
+          <div><strong>${reqSet.size}</strong><span>requisitos e regras</span></div>
+          <div><strong>${funcs}</strong><span>áreas funcionais</span></div>
+          <div><strong>${blocked}</strong><span>itens bloqueados</span></div>
+        </div>
+      </article>
+      <div class="overview-secondary">${metrics.map(([n, l, cls]) => `<article class="metric ${cls}"><strong>${n}</strong><span>${l}</span></article>`).join("")}</div>`;
   }
 
   function renderBars(containerId, map, order) {
@@ -318,10 +411,15 @@
       ? order.filter(k => map.has(k)).map(k => [k, map.get(k)])
       : [...map.entries()].sort((a, b) => b[1] - a[1]);
     const max = Math.max(...entries.map(e => e[1]), 1);
+    const semantic = {
+      "Crítica": "critical", "Crítico": "critical", "Alta": "high", "Alto": "high",
+      "Média": "medium", "Médio": "medium", "Baixa": "low", "Baixo": "low"
+    };
+    const useSemanticColor = containerId === "bars-priority" || containerId === "bars-risk";
     el.innerHTML = entries.map(([label, n]) => `
       <div class="bar-row">
         <span title="${label}">${label}</span>
-        <div class="bar-track"><div class="bar-fill" style="width:${(n / max * 100).toFixed(0)}%"></div></div>
+        <div class="bar-track"><div class="bar-fill ${useSemanticColor ? `bar-fill--${semantic[label]}` : ""}" style="width:${(n / max * 100).toFixed(0)}%"></div></div>
         <span class="bar-val">${n}</span>
       </div>
     `).join("");
@@ -398,7 +496,7 @@
           <td>${c.type}</td>
           <td>${c.technique}</td>
           <td>${c.reqs.join(", ")}</td>
-          <td>${c.status}</td>
+          <td><span class="badge-ready">${c.status}</span></td>
           <td><span class="chip ${c.risk}">${c.risk}</span></td>
         </tr>
       `).join("");
